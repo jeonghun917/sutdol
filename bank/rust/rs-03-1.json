@@ -1,0 +1,20 @@
+{
+  "kind": "implement",
+  "title": "이름 목록 합치고 소유권 돌려주기",
+  "description": "이름이 담긴 `Vec<String>`의 소유권을 받아, 맨 뒤에 새 이름을 추가한 뒤 그 벡터를 다시 돌려주는 함수를 작성하세요. 또한 추가한 이름의 복사본이 필요하므로, 돌려주는 값은 `(Vec<String>, String)` 튜플입니다. 튜플의 두 번째 값은 추가한 이름의 복제본입니다.\n\n```rust\nfn add_name(names: Vec<String>, new_name: String) -> (Vec<String>, String)\n```\n\n- `names` 끝에 `new_name`을 넣습니다 (원본 순서는 유지).\n- 두 번째 반환값은 `new_name`과 같은 내용의 `String`입니다.\n\n예시:\n- `add_name(vec![\"민수\".to_string()], \"지영\".to_string())` → `([\"민수\", \"지영\"], \"지영\")`\n- `add_name(vec![], \"하나\".to_string())` → `([\"하나\"], \"하나\")`\n\n### 필요한 문법\n- `let b = a.clone();` — `String` 같은 값을 복제해 별도의 소유자를 만든다\n- `let mut v = items;` — 받은 소유권을 `mut` 변수로 옮겨 수정 가능하게 만든다\n- `v.push(x);` — 벡터 끝에 값을 넣는다 (x의 소유권이 벡터로 이동)\n- `(v, copy)` — 여러 값을 튜플로 묶어 한 번에 반환한다",
+  "concepts": [
+    "Vec<String> 소유권 이동",
+    "clone",
+    "값 반환",
+    "참조로 빌려주기"
+  ],
+  "hints": [
+    "`new_name`을 벡터에 push하면 소유권이 벡터로 넘어가 더 이상 쓸 수 없어요. 그 전에 무엇을 해두어야 할까요?",
+    "push 하기 전에 `new_name.clone()`으로 복제본을 만들어 변수에 담아 두세요.",
+    "`names`를 `mut`로 바꾼 뒤 `push(new_name)`을 하고, 마지막 줄에 `(names, 복제본)` 튜플을 반환하세요."
+  ],
+  "starter_code": "fn add_name(names: Vec<String>, new_name: String) -> (Vec<String>, String) {\n    todo!()\n}\n",
+  "reference_solution": "fn add_name(names: Vec<String>, new_name: String) -> (Vec<String>, String) {\n    let mut names = names;\n    let copy = new_name.clone();\n    names.push(new_name);\n    (names, copy)\n}\n",
+  "public_tests": "#[test]\nfn adds_to_existing_list() {\n    let (v, c) = add_name(vec![\"민수\".to_string()], \"지영\".to_string());\n    assert_eq!(v, vec![\"민수\".to_string(), \"지영\".to_string()]);\n    assert_eq!(c, \"지영\");\n}\n\n#[test]\nfn adds_to_empty_list() {\n    let (v, c) = add_name(Vec::new(), \"하나\".to_string());\n    assert_eq!(v, vec![\"하나\".to_string()]);\n    assert_eq!(c, \"하나\");\n}\n",
+  "hidden_tests": "#[test]\nfn keeps_order_of_many_names() {\n    let input = vec![\"a\".to_string(), \"b\".to_string(), \"c\".to_string()];\n    let (v, c) = add_name(input, \"d\".to_string());\n    assert_eq!(v, vec![\"a\", \"b\", \"c\", \"d\"]);\n    assert_eq!(c, \"d\");\n}\n\n#[test]\nfn empty_string_name_is_added() {\n    let (v, c) = add_name(vec![\"x\".to_string()], String::new());\n    assert_eq!(v.len(), 2);\n    assert_eq!(v[1], \"\");\n    assert_eq!(c, \"\");\n}\n\n#[test]\nfn duplicate_name_is_still_added() {\n    let (v, c) = add_name(vec![\"same\".to_string()], \"same\".to_string());\n    assert_eq!(v, vec![\"same\", \"same\"]);\n    assert_eq!(c, \"same\");\n}\n\n#[test]\nfn returned_copy_matches_last_element() {\n    let (v, c) = add_name(vec![\"p\".to_string(), \"q\".to_string()], \"안녕 세계\".to_string());\n    assert_eq!(v.last().unwrap(), &c);\n    assert_eq!(v.len(), 3);\n}\n"
+}

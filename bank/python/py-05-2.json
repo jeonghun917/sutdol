@@ -1,0 +1,21 @@
+{
+  "kind": "fix",
+  "title": "누적 최댓값 리스트",
+  "description": "숫자 리스트 `nums`를 받아, 각 위치까지 본 값 중 **가장 큰 값**을 모은 새 리스트를 돌려주는 함수 `running_max(nums)`를 만들었습니다.\n\n- 결과 리스트의 길이는 `nums`와 같습니다.\n- `i`번째 결과는 `nums[0]`부터 `nums[i]`까지 중 최댓값입니다.\n- 빈 리스트가 들어오면 빈 리스트를 돌려줍니다.\n- 원본 `nums`는 바꾸지 않습니다.\n\n**예시 1**\n```python\nrunning_max([1, 3, 2, 5, 4])  # [1, 3, 3, 5, 5]\n```\n\n**예시 2**\n```python\nrunning_max([2, 2, 1])  # [2, 2, 2]\n```\n\n에디터의 코드에는 버그가 하나 있어서 일부 테스트가 실패합니다. 코드를 읽고 테스트를 참고해 버그를 찾아 고쳐 보세요.\n\n### 필요한 문법\n- `box = []` : 빈 리스트 만들기\n- `box.append(x)` : 리스트 끝에 값 추가하기\n- `for v in values:` : 리스트의 값을 하나씩 꺼내 반복하기\n- `first = values[0]` : 첫 번째 값을 인덱스로 꺼내기\n- `top = values[0] if values else 0` : 리스트가 비어 있는지 조건으로 확인해 값 고르기\n",
+  "concepts": [
+    "리스트 만들기",
+    "append",
+    "인덱싱",
+    "초기값"
+  ],
+  "hints": [
+    "결과가 틀린 입력들의 공통점을 보세요. 숫자가 모두 음수인 경우에 어떤 값이 나오는지 직접 따라가 보세요.",
+    "`running_max([-3, -5, -1])`을 손으로 실행하며 `best`가 매 반복마다 어떤 값인지 적어 보세요. 리스트에 없던 값이 결과에 나타나지 않나요?",
+    "`best`의 시작값이 문제입니다. 어떤 값으로 시작해도 첫 번째 원소와 비교했을 때 올바르게 동작하려면 시작값을 무엇으로 잡아야 할지, 빈 리스트는 어떻게 처리할지 생각해 보세요."
+  ],
+  "starter_code": "def running_max(nums):\n    result = []\n    best = 0\n    for n in nums:\n        if n > best:\n            best = n\n        result.append(best)\n    return result\n",
+  "reference_solution": "def running_max(nums):\n    result = []\n    best = nums[0] if nums else 0\n    for n in nums:\n        if n > best:\n            best = n\n        result.append(best)\n    return result\n",
+  "bug_summary": "버그는 `best = 0`으로 시작하는 초기값입니다. 리스트의 값이 모두 0보다 작으면 `n > best`가 한 번도 참이 되지 않아 `best`가 계속 0으로 남고, 결과에 원래 리스트에 없는 0이 들어갑니다. 예를 들어 `running_max([-3, -5, -1])`은 `[-3, -3, -1]`이어야 하지만 `[0, 0, 0]`이 나옵니다. 첫 번째 값(`nums[0]`)으로 시작하되 빈 리스트일 때는 인덱싱 오류가 나지 않게 `nums[0] if nums else 0`처럼 처리하면 고쳐집니다.",
+  "public_tests": "import unittest\nfrom solution import running_max\n\n\nclass TestRunningMaxPublic(unittest.TestCase):\n    def test_positive_numbers(self):\n        self.assertEqual(running_max([1, 3, 2, 5, 4]), [1, 3, 3, 5, 5])\n\n    def test_empty_list(self):\n        self.assertEqual(running_max([]), [])\n\n    def test_duplicates_and_decreasing(self):\n        self.assertEqual(running_max([2, 2, 1]), [2, 2, 2])\n",
+  "hidden_tests": "import unittest\nfrom solution import running_max\n\n\nclass TestRunningMaxHidden(unittest.TestCase):\n    def test_all_negative_numbers(self):\n        self.assertEqual(running_max([-3, -5, -1]), [-3, -3, -1])\n\n    def test_single_negative_number(self):\n        self.assertEqual(running_max([-7]), [-7])\n\n    def test_negative_then_positive(self):\n        self.assertEqual(running_max([-4, -2, 3, 1]), [-4, -2, 3, 3])\n\n    def test_original_list_is_unchanged(self):\n        data = [4, 1, 6]\n        result = running_max(data)\n        self.assertEqual(data, [4, 1, 6])\n        self.assertIsNot(result, data)\n        self.assertEqual(result, [4, 4, 6])\n"
+}

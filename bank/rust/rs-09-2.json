@@ -1,0 +1,21 @@
+{
+  "kind": "fix",
+  "title": "그룹별 최댓값 구하기",
+  "description": "이름과 점수 쌍의 목록이 주어질 때, 이름별로 가장 높은 점수를 구하는 함수를 만드는 문제입니다.\n\n```rust\npub fn max_per_group(items: &[(&str, i32)]) -> HashMap<String, i32>\n```\n\n- `items`의 각 원소는 `(이름, 점수)` 튜플입니다.\n- 결과 맵에는 등장한 이름마다 그 이름의 점수 중 최댓값이 들어갑니다.\n- 점수는 음수일 수도 있습니다.\n- 빈 목록이면 빈 맵을 돌려줍니다.\n\n**예시 1**\n\n```rust\nmax_per_group(&[(\"a\", 3), (\"b\", 7), (\"a\", 5)])\n// {\"a\": 5, \"b\": 7}\n```\n\n**예시 2**\n\n```rust\nmax_per_group(&[(\"x\", 2), (\"x\", 1)])\n// {\"x\": 2}\n```\n\n에디터에 있는 코드에는 버그가 하나 있어서 일부 테스트가 실패합니다. 코드를 읽고 테스트 결과를 보면서 원인을 찾아 고쳐 보세요.\n\n### 필요한 문법\n\n- `let mut m: HashMap<String, i32> = HashMap::new();` : 빈 해시맵 만들기\n- `let e = m.entry(String::from(\"kiwi\")).or_insert(10);` : 키가 없으면 값 10을 넣고, 어느 쪽이든 값에 대한 `&mut` 참조를 돌려줌\n- `*e += 1;` / `if *e < 5 { *e = 5; }` : `&mut` 참조가 가리키는 값을 읽고 바꾸려면 `*`로 역참조\n- `for (k, v) in list { ... }` : 튜플 슬라이스를 순회하면 `k`, `v`가 각각 원소 내부에 대한 참조로 묶임\n- `name.to_string()` : `&str`을 소유한 `String`으로 변환\n- `*a > *b` : 참조가 가리키는 값끼리 비교",
+  "concepts": [
+    "HashMap entry API",
+    "or_insert",
+    "Vec(슬라이스) 순회",
+    "참조 비교"
+  ],
+  "hints": [
+    "새로 나온 이름에 처음 넣어 주는 값이 무엇인지 살펴보세요. 그 값이 모든 경우에 맞을까요?",
+    "`[(\"a\", -3)]` 처럼 점수가 전부 음수인 입력으로 손으로 따라가 보세요. 결과 맵에 무엇이 들어가나요?",
+    "그룹의 기준값을 임의의 숫자 `0`으로 정한 것이 문제입니다. 처음 만난 그 그룹의 실제 값을 기준으로 삼아야 합니다."
+  ],
+  "starter_code": "use std::collections::HashMap;\n\npub fn max_per_group(items: &[(&str, i32)]) -> HashMap<String, i32> {\n    let mut result: HashMap<String, i32> = HashMap::new();\n    for (name, value) in items {\n        let best = result.entry(name.to_string()).or_insert(0);\n        if *value > *best {\n            *best = *value;\n        }\n    }\n    result\n}\n",
+  "reference_solution": "use std::collections::HashMap;\n\npub fn max_per_group(items: &[(&str, i32)]) -> HashMap<String, i32> {\n    let mut result: HashMap<String, i32> = HashMap::new();\n    for (name, value) in items {\n        let best = result.entry(name.to_string()).or_insert(*value);\n        if *value > *best {\n            *best = *value;\n        }\n    }\n    result\n}\n",
+  "bug_summary": "**위치:** `result.entry(name.to_string()).or_insert(0)`\n\n**원인:** 새 이름이 처음 나올 때 기준값을 `0`으로 넣습니다. 그래서 그 이름의 점수가 모두 0 이하이면 `*value > *best`가 참이 되지 못하고, 실제 최댓값 대신 `0`이 결과에 남습니다. 초기값은 그 그룹의 첫 번째 값(`*value`)이어야 합니다.\n\n**예시 입력:** `[(\"a\", -3), (\"a\", -5)]` 의 올바른 결과는 `{\"a\": -3}`인데, 버그 코드는 `{\"a\": 0}`을 돌려줍니다. 점수가 `[(\"z\", -1)]` 하나뿐인 경우도 마찬가지입니다.\n\n**수정:** `or_insert(*value)`",
+  "public_tests": "#[test]\nfn two_groups_with_positive_scores() {\n    let r = max_per_group(&[(\"a\", 3), (\"b\", 7), (\"a\", 5)]);\n    assert_eq!(r.len(), 2);\n    assert_eq!(r.get(\"a\"), Some(&5));\n    assert_eq!(r.get(\"b\"), Some(&7));\n}\n\n#[test]\nfn empty_input_gives_empty_map() {\n    let r = max_per_group(&[]);\n    assert!(r.is_empty());\n}\n\n#[test]\nfn max_is_not_the_last_value() {\n    let r = max_per_group(&[(\"x\", 2), (\"x\", 1)]);\n    assert_eq!(r.get(\"x\"), Some(&2));\n}\n",
+  "hidden_tests": "#[test]\nfn single_negative_score_is_kept() {\n    let r = max_per_group(&[(\"z\", -1)]);\n    assert_eq!(r.get(\"z\"), Some(&-1));\n}\n\n#[test]\nfn all_negative_scores_pick_largest() {\n    let r = max_per_group(&[(\"a\", -3), (\"a\", -5), (\"a\", -4)]);\n    assert_eq!(r.get(\"a\"), Some(&-3));\n}\n\n#[test]\nfn mixed_groups_with_negative_and_positive() {\n    let r = max_per_group(&[(\"a\", -2), (\"b\", 4), (\"a\", -7), (\"b\", -9), (\"c\", -1)]);\n    assert_eq!(r.len(), 3);\n    assert_eq!(r.get(\"a\"), Some(&-2));\n    assert_eq!(r.get(\"b\"), Some(&4));\n    assert_eq!(r.get(\"c\"), Some(&-1));\n}\n\n#[test]\nfn zero_score_is_handled() {\n    let r = max_per_group(&[(\"q\", 0), (\"q\", -4)]);\n    assert_eq!(r.get(\"q\"), Some(&0));\n}\n"
+}

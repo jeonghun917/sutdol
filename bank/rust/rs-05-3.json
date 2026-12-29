@@ -1,0 +1,73 @@
+{
+  "kind": "audit",
+  "title": "이름에서 이니셜 뽑기",
+  "description": "`initials(name: &str, max: usize) -> String` 함수를 만들어 주세요. 기존 `initials(name)`에 최대 개수 `max`를 추가하는 변경입니다.\n\n요구사항:\n- 이름을 공백 기준으로 나눠 각 단어의 첫 글자를 대문자로 모아 하나의 `String`으로 돌려줍니다. 단어 사이에 공백이 여러 개이거나 앞뒤에 공백이 있어도 괜찮아야 합니다.\n- `é` 같은 영문 알파벳이 아닌 글자로 시작하는 단어도 올바르게 처리해야 합니다 (예: `\"éric zola\"` → `\"ÉZ\"`).\n- 이니셜은 앞에서부터 최대 `max`개까지만 모읍니다. 예: `\"a b c d\"`, `max = 2` → `\"AB\"`.\n- `max`가 0이면 빈 문자열을 돌려줍니다. 빈 문자열이나 공백만 있는 입력도 빈 문자열입니다.",
+  "concepts": [
+    "split_whitespace",
+    "chars()와 to_uppercase",
+    "String 만들기",
+    "개수 제한 경계값"
+  ],
+  "hints": [
+    "`max`를 검사하는 `if`가 이니셜을 붙이기 전에 있는지 후에 있는지 확인해 보세요.",
+    "`max`가 2일 때와 0일 때 각각 `count`가 어떻게 변하는지 손으로 따라가 보세요.",
+    "공백 처리와 첫 글자 추출은 사용된 메서드(`split_whitespace`, `chars().next()`)가 실제로 무엇을 하는지 생각해 보면 됩니다."
+  ],
+  "before_code": "pub fn initials(name: &str) -> String {\n    let mut out = String::new();\n    for word in name.split_whitespace() {\n        if let Some(c) = word.chars().next() {\n            out.extend(c.to_uppercase());\n        }\n    }\n    out\n}\n",
+  "after_code": "pub fn initials(name: &str, max: usize) -> String {\n    let mut out = String::new();\n    let mut count = 0;\n    for word in name.split_whitespace() {\n        if let Some(c) = word.chars().next() {\n            out.extend(c.to_uppercase());\n            count += 1;\n            if count == max {\n                break;\n            }\n        }\n    }\n    out\n}\n",
+  "correct_code": "pub fn initials(name: &str, max: usize) -> String {\n    let mut out = String::new();\n    let mut count = 0;\n    for word in name.split_whitespace() {\n        if count >= max {\n            break;\n        }\n        if let Some(c) = word.chars().next() {\n            out.extend(c.to_uppercase());\n            count += 1;\n        }\n    }\n    out\n}\n",
+  "report": "## 요약\n\n`initials`에 최대 개수 `max` 인자를 추가하고, 이니셜을 모으는 로직을 정리했습니다.\n\n## 변경 내용\n- 단어를 `split_whitespace()`로 나누기 때문에 공백이 여러 개이거나 앞뒤에 공백이 있어도 `\"  kim   min  su \"`가 `\"KMS\"`로 처리됩니다.\n- 첫 글자를 바이트가 아닌 `chars()`로 가져와 대문자로 바꾸므로 `\"éric zola\"`는 `\"ÉZ\"`가 됩니다.\n- 이니셜을 앞에서부터 최대 `max`개까지만 모읍니다. 예: `\"a b c d\"`, `max = 2` → `\"AB\"`.\n- `max`가 0이면 빈 문자열을 돌려줍니다.",
+  "claims": [
+    {
+      "text": "단어 사이에 공백이 여러 개이거나 앞뒤에 공백이 있어도 각 단어의 첫 글자만 모아 대문자 이니셜을 만든다.",
+      "holds": true,
+      "why": "`name.split_whitespace()`가 연속된 공백과 앞뒤 공백을 모두 무시하므로 `\"  kim   min  su \"`는 `\"KMS\"`가 됩니다."
+    },
+    {
+      "text": "영문이 아닌 글자(예: é)로 시작하는 단어도 첫 글자를 올바르게 대문자로 만든다.",
+      "holds": true,
+      "why": "`word.chars().next()`로 바이트가 아닌 문자 단위로 첫 글자를 얻고 `c.to_uppercase()`를 `out.extend`로 붙이므로 `\"éric zola\"`는 `\"ÉZ\"`가 됩니다."
+    },
+    {
+      "text": "이니셜을 앞에서부터 최대 `max`개까지만 모은다.",
+      "holds": true,
+      "why": "이니셜을 하나 붙일 때마다 `count`를 늘리고 `count == max`가 되면 `break`하므로 `\"a b c d\"`, `max = 2`는 `\"AB\"`가 됩니다."
+    },
+    {
+      "text": "`max`가 0이면 빈 문자열을 돌려준다.",
+      "holds": false,
+      "why": "`count == max` 검사가 이니셜을 붙이고 `count`를 늘린 뒤에 있습니다. `max = 0`이면 `count`는 1, 2, …가 되어 0과 같아지는 일이 없고 `break`가 실행되지 않습니다. 그래서 `initials(\"a b\", 0)`은 `\"\"`가 아니라 `\"AB\"`를 돌려줍니다."
+    }
+  ],
+  "claim_tests": "#[test]\nfn claim_1() {\n    assert_eq!(initials(\"  kim   min  su \", 10), \"KMS\");\n    assert_eq!(initials(\"   \", 10), \"\");\n}\n\n#[test]\nfn claim_2() {\n    assert_eq!(initials(\"éric zola\", 10), \"ÉZ\");\n}\n\n#[test]\nfn claim_3() {\n    assert_eq!(initials(\"a b c d\", 2), \"AB\");\n}\n\n#[test]\nfn claim_4() {\n    assert_eq!(initials(\"a b\", 0), \"\");\n}\n",
+  "evidence": [
+    [
+      {
+        "name": "claim_1",
+        "status": "pass",
+        "message": ""
+      }
+    ],
+    [
+      {
+        "name": "claim_2",
+        "status": "pass",
+        "message": ""
+      }
+    ],
+    [
+      {
+        "name": "claim_3",
+        "status": "pass",
+        "message": ""
+      }
+    ],
+    [
+      {
+        "name": "claim_4",
+        "status": "fail",
+        "message": "thread 'claims_tests::claim_4' (5248) panicked at claims_tests.rs:19:5:\nassertion `left == right` failed\n  left: \"AB\"\n right: \"\""
+      }
+    ]
+  ]
+}

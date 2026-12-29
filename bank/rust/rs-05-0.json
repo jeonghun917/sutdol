@@ -1,0 +1,19 @@
+{
+  "kind": "implement",
+  "title": "첫 단어 꺼내기",
+  "description": "문장 `&str`을 받아서 첫 번째 단어를 `&str` 슬라이스로 돌려주는 함수를 작성하세요.\n\n```rust\nfn first_word(text: &str) -> &str\n```\n\n- 단어는 공백(스페이스, 탭, 줄바꿈 등)으로 구분됩니다.\n- 앞쪽에 공백이 있어도 무시합니다.\n- 단어가 하나도 없으면(빈 문자열이거나 공백뿐이면) 빈 문자열 `\"\"`를 반환합니다.\n- 새 `String`을 만들지 말고, 입력의 일부를 가리키는 슬라이스를 반환하세요.\n\n예시:\n- `first_word(\"hello world\")` → `\"hello\"`\n- `first_word(\"  rust is fun\")` → `\"rust\"`\n\n### 필요한 문법\n- `let part: &str = &s[0..3];` : 문자열 일부를 범위로 잘라 `&str` 슬라이스를 만듭니다.\n- `for w in line.split_whitespace() { ... }` : 공백 기준으로 나뉜 단어를 하나씩 `&str`로 돌려주는 반복자입니다.\n- `let mut it = line.split_whitespace(); let a = it.next();` : 반복자에서 다음 값을 `Option`으로 꺼냅니다 (없으면 `None`).\n- `let n = opt.unwrap_or(\"기본\");` : `Option`이 `None`일 때 대신 쓸 값을 지정합니다.",
+  "concepts": [
+    "&str 슬라이스",
+    "split_whitespace",
+    "Option 반환"
+  ],
+  "hints": [
+    "문장을 공백 기준으로 나눠 주는 str의 메서드가 있습니다. 앞쪽 공백도 알아서 건너뜁니다.",
+    "나눈 결과는 반복자이므로 `next()`로 첫 번째 값만 꺼내면 됩니다. 결과는 Option입니다.",
+    "`next()`가 None이면 빈 문자열 \"\"를 쓰도록 `unwrap_or`로 처리하세요."
+  ],
+  "starter_code": "fn first_word(text: &str) -> &str {\n    todo!()\n}\n",
+  "reference_solution": "fn first_word(text: &str) -> &str {\n    text.split_whitespace().next().unwrap_or(\"\")\n}\n",
+  "public_tests": "#[test]\nfn first_word_simple() {\n    assert_eq!(first_word(\"hello world\"), \"hello\");\n}\n\n#[test]\nfn first_word_skips_leading_spaces() {\n    assert_eq!(first_word(\"  rust is fun\"), \"rust\");\n}\n",
+  "hidden_tests": "#[test]\nfn first_word_empty_string() {\n    assert_eq!(first_word(\"\"), \"\");\n}\n\n#[test]\nfn first_word_only_spaces() {\n    assert_eq!(first_word(\"   \\t \\n \"), \"\");\n}\n\n#[test]\nfn first_word_single_word() {\n    assert_eq!(first_word(\"hello\"), \"hello\");\n}\n\n#[test]\nfn first_word_korean_and_newline() {\n    assert_eq!(first_word(\"\\n안녕하세요 세계\"), \"안녕하세요\");\n}\n"
+}

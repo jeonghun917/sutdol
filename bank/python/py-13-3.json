@@ -1,0 +1,73 @@
+{
+  "kind": "audit",
+  "title": "BFS 거리 계산에 최대 깊이 제한 추가",
+  "description": "`bfs_levels(graph, start)`는 인접 리스트 그래프에서 `start`로부터 도달 가능한 각 노드까지의 최소 간선 수를 `{노드: 거리}` 딕셔너리로 돌려줍니다.\n\n여기에 선택 인자 `max_depth=None`을 추가해 주세요.\n\n- `max_depth`가 `None`이면 지금처럼 도달 가능한 모든 노드를 돌려줍니다.\n- `max_depth`가 정수이면 거리가 `max_depth` **이하**인 노드만 결과에 넣습니다. 거리가 정확히 `max_depth`인 노드는 포함하고, 그보다 먼 노드는 제외합니다. `max_depth=0`이면 `start`만 나옵니다.\n- 이웃으로만 등장하고 그래프의 키로는 없는 노드도 오류 없이 처리합니다(이웃이 없는 노드로 취급).\n- 순환이 있어도 무한 루프에 빠지면 안 되고, 입력 그래프는 수정하지 않습니다.",
+  "concepts": [
+    "BFS",
+    "deque 큐",
+    "거리 딕셔너리",
+    "경계 조건(포함/제외)"
+  ],
+  "hints": [
+    "before_code와 after_code에서 새로 추가된 조건문 한 줄만 골라, 그 조건이 어떤 노드의 확장을 막는지 따져 보세요.",
+    "간단한 그래프 `a → b`에서 `max_depth=1`일 때 `a`를 큐에서 꺼낸 시점의 `dist[node]`와 조건식 값을 직접 계산해 보세요.",
+    "`max_depth=0`, `1`, `2`처럼 경계에 가까운 값으로 각각 어떤 노드가 결과에 남는지 손으로 추적해 보고, 보고서의 문장과 비교하세요."
+  ],
+  "before_code": "from collections import deque\n\n\ndef bfs_levels(graph, start):\n    dist = {start: 0}\n    queue = deque([start])\n    while queue:\n        node = queue.popleft()\n        for nxt in graph.get(node, ()):\n            if nxt not in dist:\n                dist[nxt] = dist[node] + 1\n                queue.append(nxt)\n    return dist\n",
+  "after_code": "from collections import deque\n\n\ndef bfs_levels(graph, start, max_depth=None):\n    dist = {start: 0}\n    queue = deque([start])\n    while queue:\n        node = queue.popleft()\n        if max_depth is not None and dist[node] + 1 >= max_depth:\n            continue\n        for nxt in graph.get(node, ()):\n            if nxt not in dist:\n                dist[nxt] = dist[node] + 1\n                queue.append(nxt)\n    return dist\n",
+  "correct_code": "from collections import deque\n\n\ndef bfs_levels(graph, start, max_depth=None):\n    dist = {start: 0}\n    queue = deque([start])\n    while queue:\n        node = queue.popleft()\n        if max_depth is not None and dist[node] >= max_depth:\n            continue\n        for nxt in graph.get(node, ()):\n            if nxt not in dist:\n                dist[nxt] = dist[node] + 1\n                queue.append(nxt)\n    return dist\n",
+  "report": "## 완료 보고\n\n`bfs_levels`에 `max_depth` 인자를 추가했습니다.\n\n- `max_depth`를 주지 않으면(`None`) 기존처럼 순환이 있어도 멈추며 도달 가능한 모든 노드의 거리를 돌려줍니다.\n- `max_depth`를 정수로 주면 거리가 정확히 `max_depth`인 노드까지 결과에 포함하고, 그보다 먼 노드는 제외합니다.\n- 이웃으로만 나오고 그래프 키에 없는 노드도 `graph.get(node, ())`로 처리해 `KeyError` 없이 거리가 기록됩니다.\n- 입력 그래프는 읽기만 하고 수정하지 않습니다.\n\n기존 호출부는 인자를 바꾸지 않아도 그대로 동작합니다.",
+  "claims": [
+    {
+      "text": "max_depth를 주지 않으면(None) 순환이 있어도 멈추고 도달 가능한 모든 노드의 거리를 돌려준다.",
+      "holds": true,
+      "why": "`max_depth is not None` 조건이 거짓이면 깊이 검사를 건너뛰고, `nxt not in dist` 검사로 이미 방문한 노드를 다시 큐에 넣지 않으므로 순환에서도 끝납니다."
+    },
+    {
+      "text": "max_depth를 정수로 주면 거리가 정확히 max_depth인 노드까지 결과에 포함하고 그보다 먼 노드는 제외한다.",
+      "holds": false,
+      "why": "after_code의 `dist[node] + 1 >= max_depth` 조건은 거리가 max_depth - 1인 노드의 확장까지 막습니다. 그래서 거리가 정확히 max_depth인 노드가 빠집니다. 예: `{'a':['b']}`에서 `bfs_levels(g,'a',1)`은 `{'a':0,'b':1}`이어야 하지만 `{'a':0}`을 돌려줍니다. 올바른 조건은 `dist[node] >= max_depth`입니다."
+    },
+    {
+      "text": "이웃으로만 나오고 그래프 키에 없는 노드도 KeyError 없이 거리가 기록된다.",
+      "holds": true,
+      "why": "`graph.get(node, ())`로 이웃을 읽기 때문에 키가 없는 노드는 이웃이 없는 것으로 처리되고, 그 노드 자신은 `dist`에 기록됩니다."
+    },
+    {
+      "text": "입력 그래프를 수정하지 않는다.",
+      "holds": true,
+      "why": "함수는 `graph.get`으로 읽기만 하고, 쓰기는 지역 변수 `dist`와 `queue`에만 합니다."
+    }
+  ],
+  "claim_tests": "import unittest\nfrom copy import deepcopy\nfrom solution import bfs_levels\n\n\nclass TestClaims(unittest.TestCase):\n    def test_claim_1(self):\n        g = {'a': ['b', 'c'], 'b': ['d'], 'c': ['d', 'a'], 'd': ['e'], 'e': ['a']}\n        self.assertEqual(bfs_levels(g, 'a'), {'a': 0, 'b': 1, 'c': 1, 'd': 2, 'e': 3})\n\n    def test_claim_2(self):\n        g = {'a': ['b', 'c'], 'b': ['d'], 'c': ['d'], 'd': ['e'], 'e': []}\n        self.assertEqual(bfs_levels(g, 'a', 2), {'a': 0, 'b': 1, 'c': 1, 'd': 2})\n        self.assertEqual(bfs_levels(g, 'a', 1), {'a': 0, 'b': 1, 'c': 1})\n        self.assertEqual(bfs_levels(g, 'a', 0), {'a': 0})\n\n    def test_claim_3(self):\n        g = {'a': ['b']}\n        self.assertEqual(bfs_levels(g, 'a'), {'a': 0, 'b': 1})\n\n    def test_claim_4(self):\n        g = {'a': ['b', 'c'], 'b': ['d'], 'c': ['d']}\n        original = deepcopy(g)\n        bfs_levels(g, 'a')\n        bfs_levels(g, 'a', 1)\n        self.assertEqual(g, original)\n",
+  "evidence": [
+    [
+      {
+        "name": "test_claim_1",
+        "status": "pass",
+        "message": ""
+      }
+    ],
+    [
+      {
+        "name": "test_claim_2",
+        "status": "fail",
+        "message": "Traceback (most recent call last):\n  File \"test_claims.py\", line 13, in test_claim_2\n    self.assertEqual(bfs_levels(g, 'a', 2), {'a': 0, 'b': 1, 'c': 1, 'd': 2})\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'a': 0, 'b': 1, 'c': 1} != {'a': 0, 'b': 1, 'c': 1, 'd': 2}\n- {'a': 0, 'b': 1, 'c': 1}\n+ {'a': 0, 'b': 1, 'c': 1, 'd': 2}\n?                        ++++++++\n\n"
+      }
+    ],
+    [
+      {
+        "name": "test_claim_3",
+        "status": "pass",
+        "message": ""
+      }
+    ],
+    [
+      {
+        "name": "test_claim_4",
+        "status": "pass",
+        "message": ""
+      }
+    ]
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "kind": "fix",
+  "title": "판매왕 순위 뽑기",
+  "description": "판매 기록에서 총 판매액이 높은 사람 순서대로 상위 `n`명의 이름을 돌려주는 함수를 만들고 있습니다.\n\n`top_sellers(sales, n)`\n\n- `sales`: `(이름, 금액)` 튜플의 리스트입니다. 같은 이름이 여러 번 나올 수 있고, 그 금액은 모두 더합니다.\n- 총액이 **큰 사람이 먼저** 옵니다.\n- 총액이 같으면 **이름이 사전순으로 앞서는 사람이 먼저** 옵니다.\n- 상위 `n`명의 이름만 리스트로 돌려줍니다. 사람 수보다 `n`이 크면 모두 돌려줍니다.\n\n예시 1:\n```python\ntop_sellers([(\"민수\", 30), (\"지아\", 50), (\"민수\", 40)], 1)  # [\"민수\"]  (민수 70, 지아 50)\n```\n\n예시 2:\n```python\ntop_sellers([(\"나\", 10), (\"가\", 10), (\"다\", 20)], 3)  # [\"다\", \"가\", \"나\"]\n```\n\n에디터의 코드에는 버그가 하나 있어서 일부 테스트가 실패합니다. 코드와 테스트를 읽고 원인을 찾아 고쳐 보세요.\n\n### 필요한 문법\n\n- `totals[k] = totals.get(k, 0) + 5` : 키가 없으면 0으로 보고 값을 더해 저장\n- `sorted(items, key=lambda x: len(x))` : 각 원소에 `key` 함수를 적용한 값으로 정렬\n- `sorted(words, key=lambda w: (len(w), w))` : 튜플을 키로 쓰면 앞 값부터 차례로 비교하는 다중 정렬\n- `sorted(nums, key=lambda x: -x)` : 숫자에 마이너스를 붙이면 큰 값이 앞에 오는 내림차순\n- `sorted(nums, reverse=True)` : 정렬 결과 전체를 뒤집어 내림차순으로 만듦\n- `letters[:3]` : 앞에서 3개만 잘라 새 리스트로 만듦",
+  "concepts": [
+    "딕셔너리 집계",
+    "sorted의 key",
+    "튜플 키로 다중 정렬",
+    "슬라이싱"
+  ],
+  "hints": [
+    "동점이 없는 입력에서는 결과가 맞습니다. 실패하는 테스트가 어떤 상황(총액이 같은 사람들)을 다루는지 먼저 살펴보세요.",
+    "총액이 같은 두 사람이 있을 때 `sorted`가 이름을 어떤 순서로 놓는지 직접 손으로 따라가 보세요. `reverse=True`가 무엇을 뒤집는지 생각해 보세요.",
+    "`reverse=True`는 키 튜플의 모든 항목을 한꺼번에 내림차순으로 만듭니다. 총액만 내림차순, 이름은 오름차순이 되도록 키를 바꿔 보세요."
+  ],
+  "starter_code": "def top_sellers(sales, n):\n    totals = {}\n    for name, amount in sales:\n        totals[name] = totals.get(name, 0) + amount\n    ranked = sorted(\n        totals,\n        key=lambda name: (totals[name], name),\n        reverse=True,\n    )\n    return ranked[:n]\n",
+  "reference_solution": "def top_sellers(sales, n):\n    totals = {}\n    for name, amount in sales:\n        totals[name] = totals.get(name, 0) + amount\n    ranked = sorted(\n        totals,\n        key=lambda name: (-totals[name], name),\n    )\n    return ranked[:n]\n",
+  "bug_summary": "**위치:** `sorted(...)` 호출의 `key=lambda name: (totals[name], name)`와 `reverse=True` 조합입니다.\n\n**원인:** `reverse=True`는 정렬 결과 전체를 뒤집기 때문에 총액뿐 아니라 이름 순서도 함께 뒤집힙니다. 그래서 총액이 같을 때 이름이 사전순으로 *뒤*인 사람이 먼저 나옵니다. 총액은 내림차순, 이름은 오름차순이어야 하므로 키를 `(-totals[name], name)`으로 쓰고 `reverse`는 빼야 합니다.\n\n**노출 입력:** `top_sellers([(\"나\", 10), (\"가\", 10), (\"다\", 20)], 3)` 은 `[\"다\", \"가\", \"나\"]`이어야 하는데 버그 코드는 `[\"다\", \"나\", \"가\"]`를 돌려줍니다. 동점이 없는 입력에서는 드러나지 않습니다.",
+  "public_tests": "import unittest\nfrom solution import top_sellers\n\n\nclass TestTopSellersPublic(unittest.TestCase):\n    def test_sums_repeated_names(self):\n        sales = [(\"민수\", 30), (\"지아\", 50), (\"민수\", 40)]\n        self.assertEqual(top_sellers(sales, 1), [\"민수\"])\n\n    def test_n_larger_than_people(self):\n        sales = [(\"민수\", 30), (\"지아\", 50)]\n        self.assertEqual(top_sellers(sales, 5), [\"지아\", \"민수\"])\n\n    def test_tie_broken_by_name(self):\n        sales = [(\"나\", 10), (\"가\", 10), (\"다\", 20)]\n        self.assertEqual(top_sellers(sales, 3), [\"다\", \"가\", \"나\"])\n",
+  "hidden_tests": "import unittest\nfrom solution import top_sellers\n\n\nclass TestTopSellersHidden(unittest.TestCase):\n    def test_tie_for_first_place_picks_earlier_name(self):\n        sales = [(\"하나\", 20), (\"가을\", 20), (\"봄\", 5)]\n        self.assertEqual(top_sellers(sales, 1), [\"가을\"])\n\n    def test_tie_appears_only_after_summing(self):\n        sales = [(\"b\", 5), (\"a\", 10), (\"b\", 5), (\"c\", 1)]\n        self.assertEqual(top_sellers(sales, 2), [\"a\", \"b\"])\n\n    def test_all_tied_sorted_by_name(self):\n        sales = [(\"c\", 1), (\"a\", 1), (\"b\", 1)]\n        self.assertEqual(top_sellers(sales, 3), [\"a\", \"b\", \"c\"])\n\n    def test_empty_sales(self):\n        self.assertEqual(top_sellers([], 3), [])\n\n    def test_n_zero(self):\n        self.assertEqual(top_sellers([(\"a\", 1)], 0), [])\n"
+}

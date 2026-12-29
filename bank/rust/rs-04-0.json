@@ -1,0 +1,19 @@
+{
+  "kind": "implement",
+  "title": "벡터 값 모두 두 배로 만들기",
+  "description": "정수 벡터를 **가변 참조**로 빌려 받아, 모든 원소를 두 배로 바꾸는 함수를 작성하세요. 새 벡터를 만들지 말고, 전달받은 벡터를 그 자리에서 수정해야 합니다.\n\n```rust\nfn double_all(values: &mut Vec<i32>)\n```\n\n- 반환값은 없습니다. 호출한 쪽의 벡터가 직접 바뀌어야 합니다.\n- 빈 벡터는 그대로 빈 벡터입니다.\n\n**예시 1**: `[1, 2, 3]` → 호출 후 `[2, 4, 6]`\n\n**예시 2**: `[-5, 0, 10]` → 호출 후 `[-10, 0, 20]`\n\n### 필요한 문법\n\n- `fn reset(items: &mut Vec<i32>)` : 벡터를 가변 참조로 빌려 받는 함수 매개변수\n- `reset(&mut data);` : 변수 `data`를 가변으로 빌려 함수에 넘기는 호출\n- `for x in items.iter_mut() { }` : 각 원소에 대한 가변 참조 `x`를 차례로 꺼냄 (`for x in items` 도 `&mut Vec`에서 같은 동작)\n- `*x = *x + 1;` : `*`로 참조가 가리키는 값을 읽고 덮어씀\n- `*x += 5;` : 참조가 가리키는 값을 직접 갱신하는 축약형",
+  "concepts": [
+    "가변 참조 &mut",
+    "슬라이스 빌림",
+    "참조 역참조 *"
+  ],
+  "hints": [
+    "새 벡터를 만들어 반환하는 게 아니라, 받은 벡터의 원소를 직접 바꿔야 해요. 원소 하나하나를 가변으로 빌려 오는 방법을 떠올려 보세요.",
+    "`values.iter_mut()`으로 반복하면 각 원소가 `&mut i32`로 나옵니다. 참조 자체가 아니라 가리키는 값을 바꾸려면 `*`가 필요해요.",
+    "`for v in values.iter_mut() { ... }` 안에서 `*v`를 두 배로 만들어 다시 `*v`에 저장하세요. 곱셈을 쓰거나 `*v *= 2` 같은 축약형을 쓸 수 있습니다."
+  ],
+  "starter_code": "fn double_all(values: &mut Vec<i32>) {\n    todo!()\n}\n",
+  "reference_solution": "fn double_all(values: &mut Vec<i32>) {\n    for v in values.iter_mut() {\n        *v *= 2;\n    }\n}\n",
+  "public_tests": "#[test]\nfn doubles_positive_numbers() {\n    let mut v = vec![1, 2, 3];\n    double_all(&mut v);\n    assert_eq!(v, vec![2, 4, 6]);\n}\n\n#[test]\nfn doubles_mixed_numbers() {\n    let mut v = vec![-5, 0, 10];\n    double_all(&mut v);\n    assert_eq!(v, vec![-10, 0, 20]);\n}\n",
+  "hidden_tests": "#[test]\nfn empty_vector_stays_empty() {\n    let mut v: Vec<i32> = Vec::new();\n    double_all(&mut v);\n    assert!(v.is_empty());\n}\n\n#[test]\nfn single_element() {\n    let mut v = vec![7];\n    double_all(&mut v);\n    assert_eq!(v, vec![14]);\n}\n\n#[test]\nfn length_is_preserved() {\n    let mut v = vec![4; 100];\n    double_all(&mut v);\n    assert_eq!(v.len(), 100);\n    assert!(v.iter().all(|&x| x == 8));\n}\n\n#[test]\nfn calling_twice_quadruples() {\n    let mut v = vec![1, -2, 3];\n    double_all(&mut v);\n    double_all(&mut v);\n    assert_eq!(v, vec![4, -8, 12]);\n}\n"
+}

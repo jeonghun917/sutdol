@@ -1,0 +1,73 @@
+{
+  "kind": "audit",
+  "title": "점수 목록 안전하게 파싱하기",
+  "description": "쉼표로 구분된 점수 문자열을 안전하게 읽도록 `solution.rs`를 고쳐 주세요. 지금은 잘못된 입력이 조용히 0이 되거나, 빈 목록의 평균을 구할 때 패닉이 납니다.\n\n요구사항:\n\n- `parse_score(s: &str) -> Result<u32, String>`: 앞뒤 공백을 제거한 뒤 정수로 읽습니다.\n  - 빈 문자열이면 `Err`를 반환합니다.\n  - 숫자가 아니면 문제가 된 항목이 들어간 메시지의 `Err`를 반환합니다.\n  - 점수는 0 이상 100 이하만 허용합니다. 100은 정상이고 101부터 `Err`입니다.\n- `parse_scores(line: &str) -> Result<Vec<u32>, String>`: 쉼표로 나눈 각 항목을 `parse_score`로 읽습니다. 하나라도 실패하면 그 `Err`를 그대로 돌려줍니다.\n- `average(scores: &[u32]) -> Option<u32>`: 정수 평균(나머지 버림)을 `Some`으로 돌려주고, 빈 슬라이스면 `None`을 돌려줍니다.",
+  "concepts": [
+    "Result",
+    "map_err와 ? 연산자",
+    "Option 반환",
+    "경계값 검사"
+  ],
+  "hints": [
+    "요구사항의 범위 조건(\"0 이상 100 이하\")을 `parse_score` 안의 비교 연산자와 한 글자씩 맞춰 보세요.",
+    "`parse_score(\"100\")`, `parse_score(\"101\")`, `parse_score(\"99\")` 세 입력을 코드에서 직접 따라가 어느 분기로 가는지 확인해 보세요.",
+    "`parse_scores`에서 `?`가 어떤 값을 어디로 전파하는지, 그리고 `average`가 빈 슬라이스를 어떻게 처리하는지도 차례로 읽어 보세요."
+  ],
+  "before_code": "pub fn parse_score(s: &str) -> u32 {\n    s.trim().parse().unwrap_or(0)\n}\n\npub fn parse_scores(line: &str) -> Vec<u32> {\n    line.split(',').map(parse_score).collect()\n}\n\npub fn average(scores: &[u32]) -> u32 {\n    scores.iter().sum::<u32>() / scores.len() as u32\n}\n",
+  "after_code": "pub fn parse_score(s: &str) -> Result<u32, String> {\n    let t = s.trim();\n    if t.is_empty() {\n        return Err(\"빈 항목\".to_string());\n    }\n    let n: u32 = t.parse().map_err(|_| format!(\"숫자가 아님: {}\", t))?;\n    if n >= 100 {\n        return Err(format!(\"범위 밖: {}\", n));\n    }\n    Ok(n)\n}\n\npub fn parse_scores(line: &str) -> Result<Vec<u32>, String> {\n    let mut out = Vec::new();\n    for part in line.split(',') {\n        out.push(parse_score(part)?);\n    }\n    Ok(out)\n}\n\npub fn average(scores: &[u32]) -> Option<u32> {\n    if scores.is_empty() {\n        return None;\n    }\n    Some(scores.iter().sum::<u32>() / scores.len() as u32)\n}\n",
+  "correct_code": "pub fn parse_score(s: &str) -> Result<u32, String> {\n    let t = s.trim();\n    if t.is_empty() {\n        return Err(\"빈 항목\".to_string());\n    }\n    let n: u32 = t.parse().map_err(|_| format!(\"숫자가 아님: {}\", t))?;\n    if n > 100 {\n        return Err(format!(\"범위 밖: {}\", n));\n    }\n    Ok(n)\n}\n\npub fn parse_scores(line: &str) -> Result<Vec<u32>, String> {\n    let mut out = Vec::new();\n    for part in line.split(',') {\n        out.push(parse_score(part)?);\n    }\n    Ok(out)\n}\n\npub fn average(scores: &[u32]) -> Option<u32> {\n    if scores.is_empty() {\n        return None;\n    }\n    Some(scores.iter().sum::<u32>() / scores.len() as u32)\n}\n",
+  "report": "## 작업 요약\n\n점수 파싱이 잘못된 입력을 0으로 바꿔 버리던 문제를 고쳐서, 이제 오류를 `Result`로 돌려줍니다. 평균 계산도 빈 입력에서 패닉이 나지 않도록 바꿨습니다.\n\n### 변경 내용\n- `parse_score`가 항목의 앞뒤 공백을 제거한 뒤 읽으므로 `\" 10 \"` 같은 입력도 정상 처리됩니다.\n- 숫자가 아닌 항목은 해당 항목 문자열이 담긴 `Err`로 돌려줍니다. 더 이상 0으로 바뀌지 않습니다.\n- 점수 범위는 0~100을 허용합니다. 100점은 정상이고, 101 이상만 오류입니다.\n- `average`는 빈 슬라이스에서 패닉 대신 `None`을 돌려주고, 그 외에는 나머지를 버린 정수 평균을 `Some`으로 돌려줍니다.",
+  "claims": [
+    {
+      "text": "`parse_score`는 항목의 앞뒤 공백을 제거한 뒤 읽으므로 `\" 10 \"` 같은 입력도 정상적으로 파싱된다.",
+      "holds": true,
+      "why": "`parse_score`의 첫 줄 `let t = s.trim();`에서 공백을 제거한 뒤 `t`로 비어 있는지 확인하고 파싱한다. 그래서 `\" 10 , 20,30 \"`은 `Ok([10, 20, 30])`이 된다."
+    },
+    {
+      "text": "숫자가 아닌 항목은 해당 항목 문자열이 담긴 `Err`로 돌려주며 0으로 바뀌지 않는다.",
+      "holds": true,
+      "why": "`t.parse().map_err(|_| format!(\"숫자가 아님: {}\", t))?`가 파싱 실패를 항목 문자열이 담긴 `Err`로 바꾸고 `?`로 전파한다. `parse_scores(\"10,abc\")`는 `abc`가 들어간 `Err`를 돌려준다."
+    },
+    {
+      "text": "점수 100은 정상으로 허용하고 101 이상만 오류로 처리한다.",
+      "holds": false,
+      "why": "`parse_score`의 범위 검사가 `if n >= 100`이라 100도 `Err(\"범위 밖: 100\")`이 된다. `parse_score(\"100\")`은 `Ok(100)`이어야 하는데 `Err`가 나온다. `n > 100`이어야 요구사항과 맞는다."
+    },
+    {
+      "text": "`average`는 빈 슬라이스에서 `None`을 돌려주고, 그 외에는 나머지를 버린 정수 평균을 `Some`으로 돌려준다.",
+      "holds": true,
+      "why": "`average`는 `scores.is_empty()`이면 먼저 `None`으로 반환하고, 아니면 합계를 길이로 나눈 정수 나눗셈 결과를 `Some`으로 감싼다. `average(&[10, 20])`은 `Some(15)`이다."
+    }
+  ],
+  "claim_tests": "#[test]\nfn claim_1() {\n    assert_eq!(parse_scores(\" 10 , 20,30 \"), Ok(vec![10, 20, 30]));\n}\n\n#[test]\nfn claim_2() {\n    let r = parse_scores(\"10,abc\");\n    match r {\n        Err(msg) => assert!(msg.contains(\"abc\")),\n        Ok(_) => panic!(\"숫자가 아닌 항목은 Err여야 한다\"),\n    }\n}\n\n#[test]\nfn claim_3() {\n    assert_eq!(parse_score(\"100\"), Ok(100));\n    assert!(parse_score(\"101\").is_err());\n}\n\n#[test]\nfn claim_4() {\n    assert_eq!(average(&[]), None);\n    assert_eq!(average(&[10, 20]), Some(15));\n    assert_eq!(average(&[10, 21]), Some(15));\n}\n",
+  "evidence": [
+    [
+      {
+        "name": "claim_1",
+        "status": "pass",
+        "message": ""
+      }
+    ],
+    [
+      {
+        "name": "claim_2",
+        "status": "pass",
+        "message": ""
+      }
+    ],
+    [
+      {
+        "name": "claim_3",
+        "status": "fail",
+        "message": "thread 'claims_tests::claim_3' (6127) panicked at claims_tests.rs:17:5:\nassertion `left == right` failed\n  left: Err(\"범위 밖: 100\")\n right: Ok(100)"
+      }
+    ],
+    [
+      {
+        "name": "claim_4",
+        "status": "pass",
+        "message": ""
+      }
+    ]
+  ]
+}

@@ -1,0 +1,230 @@
+{
+  "createNoteRequest": {
+    "title": "집합 조회",
+    "body": "순서는 리스트로 유지한다. [[problem:prob02|빈도 세기]]와 함께 연습하기.",
+    "origin": {
+      "problemId": "prob01",
+      "selection": {
+        "source": "review",
+        "text": "이미 본 값은 집합에 기록해 보세요."
+      }
+    }
+  },
+  "noteResponse": {
+    "title": "집합 조회",
+    "body": "순서는 리스트로 유지한다. [[problem:prob02|빈도 세기]]와 함께 연습하기.",
+    "origin": {
+      "problemId": "prob01",
+      "selection": {
+        "source": "review",
+        "text": "이미 본 값은 집합에 기록해 보세요."
+      },
+      "title": "중복 제거",
+      "missing": false
+    },
+    "id": "note01",
+    "revision": 1,
+    "createdAt": "2026-12-29T08:00:00.000Z",
+    "updatedAt": "2026-12-29T08:00:00.000Z"
+  },
+  "updateNoteRequest": {
+    "title": "집합 조회",
+    "body": "순서는 리스트로 유지한다. [[problem:prob02|빈도 세기]]와 함께 연습하기. 빈 입력도 확인.",
+    "revision": 1
+  },
+  "deleteNoteRequest": {
+    "revision": 1
+  },
+  "directRequest": {
+    "provider": "agy",
+    "model": "",
+    "language": "python",
+    "kind": "implement",
+    "difficulty": "easy",
+    "size": "short",
+    "topic": "",
+    "note": "",
+    "derivation": {
+      "sources": [
+        {
+          "type": "problem",
+          "id": "prob01"
+        }
+      ],
+      "selection": {
+        "source": "review",
+        "text": "이미 본 값은 집합에 기록해 보세요."
+      }
+    }
+  },
+  "customRequest": {
+    "provider": "agy",
+    "model": "",
+    "language": "python",
+    "kind": "implement",
+    "difficulty": "easy",
+    "size": "short",
+    "topic": "",
+    "note": "빈 입력을 포함하고 순서를 유지하게 해 줘.",
+    "derivation": {
+      "sources": [
+        {
+          "type": "problem",
+          "id": "prob01"
+        }
+      ],
+      "selection": {
+        "source": "review",
+        "text": "이미 본 값은 집합에 기록해 보세요."
+      }
+    }
+  },
+  "noteProblemRequest": {
+    "provider": "agy",
+    "model": "",
+    "language": "python",
+    "kind": "implement",
+    "difficulty": "easy",
+    "size": "short",
+    "topic": "",
+    "note": "",
+    "derivation": {
+      "sources": [
+        {
+          "type": "note",
+          "id": "note01",
+          "revision": 1
+        }
+      ]
+    }
+  },
+  "combineRequest": {
+    "provider": "agy",
+    "model": "",
+    "language": "python",
+    "kind": "implement",
+    "difficulty": "easy",
+    "size": "normal",
+    "topic": "",
+    "note": "첫 등장 순서대로 각 값과 횟수를 반환하게 해 줘.",
+    "derivation": {
+      "sources": [
+        {
+          "type": "problem",
+          "id": "prob01"
+        },
+        {
+          "type": "problem",
+          "id": "prob02"
+        }
+      ]
+    }
+  },
+  "startResponse": {
+    "jobId": "0123456789abcdef"
+  },
+  "runningResponse": {
+    "status": "running",
+    "stage": "문제 생성 중",
+    "result": null,
+    "error": null
+  },
+  "combineResultFields": {
+    "id": "prob03",
+    "title": "순서별 빈도",
+    "unit": null,
+    "step": null,
+    "derivation": {
+      "mode": "combine",
+      "sources": [
+        {
+          "type": "problem",
+          "id": "prob01",
+          "title": "중복 제거",
+          "missing": false
+        },
+        {
+          "type": "problem",
+          "id": "prob02",
+          "title": "빈도 세기",
+          "missing": false
+        }
+      ],
+      "request": "첫 등장 순서대로 각 값과 횟수를 반환하게 해 줘.",
+      "selection": null
+    }
+  },
+  "graphResponse": {
+    "nodes": [
+      {
+        "type": "problem",
+        "id": "prob01",
+        "title": "중복 제거"
+      },
+      {
+        "type": "problem",
+        "id": "prob02",
+        "title": "빈도 세기"
+      },
+      {
+        "type": "note",
+        "id": "note01",
+        "title": "집합 조회"
+      },
+      {
+        "type": "problem",
+        "id": "prob03",
+        "title": "순서별 빈도"
+      }
+    ],
+    "edges": [
+      {
+        "from": {
+          "type": "note",
+          "id": "note01"
+        },
+        "to": {
+          "type": "problem",
+          "id": "prob01"
+        },
+        "relation": "quote"
+      },
+      {
+        "from": {
+          "type": "note",
+          "id": "note01"
+        },
+        "to": {
+          "type": "problem",
+          "id": "prob02"
+        },
+        "relation": "link"
+      },
+      {
+        "from": {
+          "type": "problem",
+          "id": "prob03"
+        },
+        "to": {
+          "type": "problem",
+          "id": "prob01"
+        },
+        "relation": "derived"
+      },
+      {
+        "from": {
+          "type": "problem",
+          "id": "prob03"
+        },
+        "to": {
+          "type": "problem",
+          "id": "prob02"
+        },
+        "relation": "derived"
+      }
+    ]
+  },
+  "conflictResponse": {
+    "error": "다른 곳에서 수정한 노트입니다. 최신본을 확인해 주세요."
+  }
+}

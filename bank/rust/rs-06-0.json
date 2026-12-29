@@ -1,0 +1,19 @@
+{
+  "kind": "implement",
+  "title": "직사각형 넓이 구하기",
+  "description": "가로와 세로를 가진 `Rectangle` 구조체가 이미 정의되어 있습니다. `impl` 블록 안의 `area` 메서드를 완성하세요.\n\n- 시그니처: `fn area(&self) -> u32`\n- 가로(`width`)와 세로(`height`)를 곱한 넓이를 반환합니다.\n\n**예시**\n- `Rectangle { width: 3, height: 4 }` → `area()`는 `12`\n- `Rectangle { width: 10, height: 1 }` → `area()`는 `10`\n\n### 필요한 문법\n\n```rust\nstruct Point { x: i32, y: i32 }   // 구조체 정의\nimpl Point {                      // 메서드를 넣는 impl 블록\n    fn sum(&self) -> i32 {        // &self: 값을 빌려서 읽는 메서드\n        self.x + self.y           // self.필드 로 필드 접근\n    }\n}\nlet p = Point { x: 1, y: 2 };     // 구조체 값 만들기\nlet s = p.sum();                  // 메서드 호출\n```",
+  "concepts": [
+    "구조체 정의",
+    "impl 블록",
+    "&self 메서드"
+  ],
+  "hints": [
+    "메서드 안에서는 `self.width`처럼 점(.)으로 필드에 접근할 수 있습니다.",
+    "`&self`는 구조체를 빌려 읽기만 하므로 값이 소비되지 않습니다.",
+    "`self.width`와 `self.height`를 곱한 결과를 그대로 마지막 식으로 반환하세요."
+  ],
+  "starter_code": "pub struct Rectangle {\n    pub width: u32,\n    pub height: u32,\n}\n\nimpl Rectangle {\n    pub fn area(&self) -> u32 {\n        todo!()\n    }\n}\n",
+  "reference_solution": "pub struct Rectangle {\n    pub width: u32,\n    pub height: u32,\n}\n\nimpl Rectangle {\n    pub fn area(&self) -> u32 {\n        self.width * self.height\n    }\n}\n",
+  "public_tests": "#[test]\nfn area_of_3_by_4() {\n    let r = Rectangle { width: 3, height: 4 };\n    assert_eq!(r.area(), 12);\n}\n\n#[test]\nfn area_of_10_by_1() {\n    let r = Rectangle { width: 10, height: 1 };\n    assert_eq!(r.area(), 10);\n}\n",
+  "hidden_tests": "#[test]\nfn area_of_square() {\n    let r = Rectangle { width: 5, height: 5 };\n    assert_eq!(r.area(), 25);\n}\n\n#[test]\nfn area_with_zero_width_is_zero() {\n    let r = Rectangle { width: 0, height: 7 };\n    assert_eq!(r.area(), 0);\n}\n\n#[test]\nfn area_can_be_called_repeatedly() {\n    let r = Rectangle { width: 6, height: 2 };\n    assert_eq!(r.area(), 12);\n    assert_eq!(r.area(), 12);\n}\n\n#[test]\nfn area_of_unit_rectangle() {\n    let r = Rectangle { width: 1, height: 1 };\n    assert_eq!(r.area(), 1);\n}\n"
+}

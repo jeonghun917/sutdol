@@ -1,0 +1,19 @@
+{
+  "kind": "implement",
+  "title": "나이 문자열 파싱과 에러 타입",
+  "description": "사용자가 입력한 문자열을 나이(`u32`)로 바꾸는 함수를 작성하세요. 에러 타입 `AgeError`, 그 `Display`/`Error` 구현, `ParseIntError`에서의 `From` 변환은 이미 만들어져 있습니다.\n\n```rust\nfn parse_age(input: &str) -> Result<u32, AgeError>\n```\n\n규칙:\n- 앞뒤 공백을 제거한 결과가 비어 있으면 `AgeError::Empty`\n- 숫자(`u32`)로 바꿀 수 없으면 `AgeError::NotANumber(..)` (`?`로 자동 변환되게 하세요)\n- 숫자가 150보다 크면 `AgeError::OutOfRange(값)`\n- 그 외에는 `Ok(나이)`\n\n예시:\n- `parse_age(\" 30 \")` → `Ok(30)`\n- `parse_age(\"200\")` → `Err(AgeError::OutOfRange(200))`\n\n### 필요한 문법\n- `let t = text.trim();` : 문자열 앞뒤 공백을 제거한 `&str`을 얻습니다.\n- `if t.is_empty() { ... }` : 문자열이 비었는지 검사합니다.\n- `return Err(MyError::Missing);` : 에러 값을 만들어 함수를 일찍 끝냅니다.\n- `let n: i64 = s.parse()?;` : 파싱에 실패하면 에러를 `From`으로 우리 에러 타입으로 바꿔 즉시 반환합니다.\n- `Ok(value)` : 성공 값을 `Result`로 감싸 반환합니다.",
+  "concepts": [
+    "커스텀 에러 enum",
+    "From 변환과 ? 연산자",
+    "Result 반환"
+  ],
+  "hints": [
+    "입력을 먼저 `trim()`으로 다듬은 뒤, 비어 있는지부터 확인하세요.",
+    "`t.parse()`의 결과 뒤에 `?`를 붙이면, 실패 시 `From<ParseIntError>` 구현을 통해 `AgeError::NotANumber`로 자동 변환되어 반환됩니다. 변수에 `u32` 타입을 적어 주세요.",
+    "순서: trim → 비었으면 `Err(Empty)` → `parse()?`로 숫자 얻기 → 150 초과면 `Err(OutOfRange(age))` → 아니면 `Ok(age)`."
+  ],
+  "starter_code": "use std::fmt;\nuse std::num::ParseIntError;\n\n#[derive(Debug, PartialEq)]\npub enum AgeError {\n    Empty,\n    NotANumber(ParseIntError),\n    OutOfRange(u32),\n}\n\nimpl fmt::Display for AgeError {\n    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {\n        match self {\n            AgeError::Empty => write!(f, \"input is empty\"),\n            AgeError::NotANumber(e) => write!(f, \"not a number: {}\", e),\n            AgeError::OutOfRange(n) => write!(f, \"age out of range: {}\", n),\n        }\n    }\n}\n\nimpl std::error::Error for AgeError {}\n\nimpl From<ParseIntError> for AgeError {\n    fn from(e: ParseIntError) -> Self {\n        AgeError::NotANumber(e)\n    }\n}\n\npub fn parse_age(input: &str) -> Result<u32, AgeError> {\n    todo!()\n}\n",
+  "reference_solution": "use std::fmt;\nuse std::num::ParseIntError;\n\n#[derive(Debug, PartialEq)]\npub enum AgeError {\n    Empty,\n    NotANumber(ParseIntError),\n    OutOfRange(u32),\n}\n\nimpl fmt::Display for AgeError {\n    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {\n        match self {\n            AgeError::Empty => write!(f, \"input is empty\"),\n            AgeError::NotANumber(e) => write!(f, \"not a number: {}\", e),\n            AgeError::OutOfRange(n) => write!(f, \"age out of range: {}\", n),\n        }\n    }\n}\n\nimpl std::error::Error for AgeError {}\n\nimpl From<ParseIntError> for AgeError {\n    fn from(e: ParseIntError) -> Self {\n        AgeError::NotANumber(e)\n    }\n}\n\npub fn parse_age(input: &str) -> Result<u32, AgeError> {\n    let t = input.trim();\n    if t.is_empty() {\n        return Err(AgeError::Empty);\n    }\n    let age: u32 = t.parse()?;\n    if age > 150 {\n        return Err(AgeError::OutOfRange(age));\n    }\n    Ok(age)\n}\n",
+  "public_tests": "#[test]\nfn parses_number_with_spaces() {\n    assert_eq!(parse_age(\" 30 \"), Ok(30));\n}\n\n#[test]\nfn too_large_is_out_of_range() {\n    assert_eq!(parse_age(\"200\"), Err(AgeError::OutOfRange(200)));\n}\n",
+  "hidden_tests": "#[test]\nfn empty_string_is_empty_error() {\n    assert_eq!(parse_age(\"\"), Err(AgeError::Empty));\n}\n\n#[test]\nfn whitespace_only_is_empty_error() {\n    assert_eq!(parse_age(\"   \\t\"), Err(AgeError::Empty));\n}\n\n#[test]\nfn letters_are_not_a_number() {\n    assert!(matches!(parse_age(\"abc\"), Err(AgeError::NotANumber(_))));\n}\n\n#[test]\nfn negative_is_not_a_number() {\n    assert!(matches!(parse_age(\"-5\"), Err(AgeError::NotANumber(_))));\n}\n\n#[test]\nfn boundaries_150_ok_151_out_of_range() {\n    assert_eq!(parse_age(\"150\"), Ok(150));\n    assert_eq!(parse_age(\"151\"), Err(AgeError::OutOfRange(151)));\n    assert_eq!(parse_age(\"0\"), Ok(0));\n}\n"
+}

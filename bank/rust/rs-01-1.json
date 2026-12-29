@@ -1,0 +1,20 @@
+{
+  "kind": "implement",
+  "title": "정수 평균을 실수로 구하기",
+  "description": "두 정수 `a`, `b`의 평균을 소수점까지 정확하게 구하는 함수를 작성하세요.\n\n```rust\nfn average(a: i32, b: i32) -> f64\n```\n\n- 정수 나눗셈처럼 소수 부분을 버리면 안 됩니다.\n- 음수도 들어올 수 있습니다.\n\n예시:\n- `average(3, 4)` → `3.5`\n- `average(10, 20)` → `15.0`\n\n### 필요한 문법\n\n- `let total = x + y;` : `let`으로 변수를 만들고 값을 저장합니다.\n- `let f = n as f64;` : 정수 `n`을 `f64` 실수로 바꿉니다(형변환).\n- `let half = w / 2.0;` : 실수끼리 나누면 소수 부분이 유지됩니다.\n- `fn twice(v: f64) -> f64 { v * 2.0 }` : 마지막 줄에 세미콜론 없는 표현식이 반환값이 됩니다.",
+  "concepts": [
+    "함수",
+    "as 형변환",
+    "i32와 f64",
+    "표현식 반환"
+  ],
+  "hints": [
+    "정수끼리 `/`로 나누면 소수 부분이 사라져요. 나누기 전에 타입을 바꿔야 합니다.",
+    "`as f64`로 `a`와 `b`를 각각 실수로 바꾼 뒤 더해 보세요.",
+    "실수 합을 `2.0`으로 나눈 값을 마지막 줄에 세미콜론 없이 두면 그것이 반환값이 됩니다."
+  ],
+  "starter_code": "fn average(a: i32, b: i32) -> f64 {\n    todo!()\n}\n",
+  "reference_solution": "fn average(a: i32, b: i32) -> f64 {\n    let sum = a as f64 + b as f64;\n    sum / 2.0\n}\n",
+  "public_tests": "#[test]\nfn average_of_3_and_4() {\n    assert_eq!(average(3, 4), 3.5);\n}\n\n#[test]\nfn average_of_10_and_20() {\n    assert_eq!(average(10, 20), 15.0);\n}\n",
+  "hidden_tests": "#[test]\nfn average_of_negative_numbers() {\n    assert_eq!(average(-3, -4), -3.5);\n}\n\n#[test]\nfn average_of_mixed_signs() {\n    assert_eq!(average(-5, 2), -1.5);\n}\n\n#[test]\nfn average_of_zeros() {\n    assert_eq!(average(0, 0), 0.0);\n}\n\n#[test]\nfn average_does_not_overflow_for_large_values() {\n    assert_eq!(average(i32::MAX, i32::MAX), i32::MAX as f64);\n}\n"
+}

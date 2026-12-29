@@ -1,0 +1,59 @@
+{
+  "name": "sutdol",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Local coding practice: your Claude Code, Antigravity, or Codex subscription writes the problems, real tests grade them.",
+  "author": "Jeonghun Mun",
+  "license": "Apache-2.0",
+  "repository": "https://github.com/jeonghun917/sutdol",
+  "type": "module",
+  "main": "desktop/main.mjs",
+  "bin": {
+    "sutdol": "bin/sutdol.mjs"
+  },
+  "scripts": {
+    "start": "node bin/sutdol.mjs",
+    "desktop": "electron .",
+    "desktop:build": "electron-builder --win",
+    "test": "node --test test/*.test.mjs",
+    "e2e": "node test/e2e.mjs",
+    "bank": "node scripts/build-bank.mjs",
+    "bank:check": "node scripts/build-bank.mjs --check"
+  },
+  "build": {
+    "appId": "com.sutdol.app",
+    "productName": "Sutdol",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "desktop/**/*",
+      "server/**/*",
+      "public/**/*",
+      "bank/**/*",
+      "package.json",
+      "node_modules/monaco-editor/min/vs/**/*"
+    ],
+    "asarUnpack": ["node_modules/onnxruntime-node/bin/**/*"],
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "icon": "desktop/icon.ico",
+      "artifactName": "Sutdol-${version}.exe"
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@huggingface/tokenizers": "0.3.0",
+    "monaco-editor": "^0.52.2",
+    "onnxruntime-node": "1.23.2"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "playwright": "^1.66.1"
+  }
+}

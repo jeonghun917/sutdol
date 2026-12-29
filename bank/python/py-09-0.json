@@ -1,0 +1,20 @@
+{
+  "kind": "implement",
+  "title": "문자열을 정수로 안전하게 바꾸기",
+  "description": "문자열을 정수로 바꾸되, 바꿀 수 없으면 기본값을 돌려주는 함수를 작성하세요.\n\n`def to_int_or_default(value, default):`\n\n- `value`를 `int`로 바꾼 결과를 반환합니다.\n- 숫자 형태가 아니라서 `ValueError`가 발생하면 `default`를 반환합니다.\n- `ValueError` 이외의 오류(예: `value`가 `None`일 때의 `TypeError`)는 잡지 말고 그대로 발생하도록 두세요.\n\n예시:\n- `to_int_or_default(\"42\", 0)` → `42`\n- `to_int_or_default(\"abc\", -1)` → `-1`\n\n### 필요한 문법\n- `try:` / `except ValueError:` 블록\n  ```python\n  try:\n      n = float(text)\n  except ValueError:\n      n = 0.0\n  ```\n  `try` 안에서 오류가 나면 `except` 블록이 실행됩니다. 처리할 오류 종류를 구체적으로 적습니다.\n- `except` 안에서 `return`\n  ```python\n  def f(s):\n      try:\n          return int(s) * 2\n      except ValueError:\n          return None\n  ```\n  `try`와 `except` 각각에서 값을 바로 반환할 수 있습니다.\n- 다른 종류의 오류는 `except`에 적지 않으면 잡히지 않고 그대로 전달됩니다.",
+  "concepts": [
+    "try/except",
+    "특정 예외 처리",
+    "ValueError",
+    "예외 그대로 전달하기"
+  ],
+  "hints": [
+    "`int(\"abc\")`를 실행하면 어떤 종류의 오류가 나는지 떠올려 보세요. 그 오류를 `try`/`except`로 처리하면 됩니다.",
+    "`try:` 안에서 `int(value)`를 반환하고, `except ValueError:` 안에서 `default`를 반환하세요.",
+    "`except`에는 `ValueError`만 적어야 합니다. `except:`나 `except Exception:`으로 넓게 잡으면 `None`을 넣었을 때의 `TypeError`까지 삼켜 버립니다."
+  ],
+  "starter_code": "def to_int_or_default(value, default):\n    \"\"\"value를 int로 바꿔 반환한다.\n\n    ValueError가 발생하면 default를 반환한다.\n    다른 종류의 예외(예: TypeError)는 잡지 않고 그대로 발생시킨다.\n    \"\"\"\n    raise NotImplementedError\n",
+  "reference_solution": "def to_int_or_default(value, default):\n    \"\"\"value를 int로 바꿔 반환한다.\n\n    ValueError가 발생하면 default를 반환한다.\n    다른 종류의 예외(예: TypeError)는 잡지 않고 그대로 발생시킨다.\n    \"\"\"\n    try:\n        return int(value)\n    except ValueError:\n        return default\n",
+  "public_tests": "import unittest\nfrom solution import to_int_or_default\n\n\nclass TestPublic(unittest.TestCase):\n    def test_valid_number(self):\n        self.assertEqual(to_int_or_default(\"42\", 0), 42)\n\n    def test_invalid_returns_default(self):\n        self.assertEqual(to_int_or_default(\"abc\", -1), -1)\n",
+  "hidden_tests": "import unittest\nfrom solution import to_int_or_default\n\n\nclass TestHidden(unittest.TestCase):\n    def test_negative_number(self):\n        self.assertEqual(to_int_or_default(\"-5\", 0), -5)\n\n    def test_empty_string_returns_default(self):\n        self.assertEqual(to_int_or_default(\"\", 99), 99)\n\n    def test_float_text_returns_default(self):\n        self.assertEqual(to_int_or_default(\"3.5\", 7), 7)\n\n    def test_none_default_value_is_returned(self):\n        self.assertIsNone(to_int_or_default(\"x\", None))\n\n    def test_type_error_is_not_swallowed(self):\n        with self.assertRaises(TypeError):\n            to_int_or_default(None, 0)\n"
+}

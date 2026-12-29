@@ -1,0 +1,20 @@
+{
+  "kind": "implement",
+  "title": "윤년 판별하기",
+  "description": "연도를 받아 윤년이면 `True`, 아니면 `False`를 반환하는 함수 `is_leap_year(year)`를 작성하세요.\n\n윤년 규칙:\n- 4로 나누어떨어지는 해는 윤년입니다.\n- 단, 100으로 나누어떨어지는 해는 윤년이 아닙니다.\n- 단, 400으로 나누어떨어지는 해는 다시 윤년입니다.\n\n```python\ndef is_leap_year(year):\n    ...\n```\n\n예시:\n- `is_leap_year(2024)` → `True`\n- `is_leap_year(2023)` → `False`\n\n### 필요한 문법\n\n- `if x % 5 == 0:` — 나머지가 0인지 검사해 5의 배수인지 확인\n- `if a > 0 and b > 0:` — 두 조건이 모두 참일 때만 실행\n- `if a > 0 or b > 0:` — 둘 중 하나라도 참이면 실행\n- `if n < 0: return \"음수\"` — 조건이 맞으면 바로 값을 반환하고 함수 종료 (early return)\n- `return x > 3 and x < 9` — 조건식의 결과(True/False)를 그대로 반환",
+  "concepts": [
+    "boolean 논리",
+    "and/or 연산",
+    "나머지 연산자",
+    "조건문"
+  ],
+  "hints": [
+    "먼저 4의 배수인지부터 생각해 보세요. 나머지 연산자 `%`로 확인할 수 있어요.",
+    "예외 규칙이 겹쳐 있어요: 400의 배수 → 100의 배수 → 4의 배수 순서로 검사하면 순서대로 정리됩니다.",
+    "400으로 나누어떨어지면 먼저 True를 반환하고, 그다음 100으로 나누어떨어지면 False를 반환하세요. 마지막에는 4의 배수인지 여부를 반환하면 됩니다."
+  ],
+  "starter_code": "def is_leap_year(year):\n    \"\"\"year가 윤년이면 True, 아니면 False를 반환한다.\"\"\"\n    pass\n",
+  "reference_solution": "def is_leap_year(year):\n    \"\"\"year가 윤년이면 True, 아니면 False를 반환한다.\"\"\"\n    if year % 400 == 0:\n        return True\n    if year % 100 == 0:\n        return False\n    return year % 4 == 0\n",
+  "public_tests": "import unittest\nfrom solution import is_leap_year\n\n\nclass TestPublic(unittest.TestCase):\n    def test_leap_year(self):\n        self.assertIs(is_leap_year(2024), True)\n\n    def test_common_year(self):\n        self.assertIs(is_leap_year(2023), False)\n",
+  "hidden_tests": "import unittest\nfrom solution import is_leap_year\n\n\nclass TestHidden(unittest.TestCase):\n    def test_century_not_leap(self):\n        self.assertIs(is_leap_year(1900), False)\n        self.assertIs(is_leap_year(2100), False)\n\n    def test_400_multiple_is_leap(self):\n        self.assertIs(is_leap_year(2000), True)\n        self.assertIs(is_leap_year(1600), True)\n\n    def test_ordinary_leap_years(self):\n        self.assertIs(is_leap_year(1996), True)\n        self.assertIs(is_leap_year(2004), True)\n\n    def test_not_multiple_of_four(self):\n        self.assertIs(is_leap_year(2019), False)\n        self.assertIs(is_leap_year(1), False)\n"
+}

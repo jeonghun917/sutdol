@@ -1,0 +1,19 @@
+{
+  "kind": "implement",
+  "title": "1부터 n까지의 합",
+  "description": "정수 `n`이 주어질 때, 1부터 `n`까지의 모든 정수를 더한 값을 반환하는 함수를 작성하세요.\n\n```rust\nfn sum_to(n: u32) -> u32\n```\n\n- `n`은 0 이상 1000 이하입니다.\n- `n`이 0이면 더할 수가 없으므로 0을 반환합니다.\n\n**예시**\n- `sum_to(4)` → `10` (1 + 2 + 3 + 4)\n- `sum_to(1)` → `1`\n\n### 필요한 문법\n\n- `let mut total = 0;` : 값을 바꿀 수 있는 변수 선언\n- `for i in 1..=5 { }` : 1부터 5까지(5 포함) 반복\n- `total += i;` : 변수에 값을 더해 누적\n- `total` : 함수의 마지막 줄에 세미콜론 없이 쓰면 그 값을 반환",
+  "concepts": [
+    "for 반복문",
+    "범위(Range)",
+    "변수 누적"
+  ],
+  "hints": [
+    "1부터 n까지 하나씩 살펴보면서 합계를 담을 변수를 하나 만들어 보세요.",
+    "`for i in 1..=n` 처럼 끝 값을 포함하는 범위를 사용하면 반복마다 i가 1, 2, ..., n이 됩니다.",
+    "합계 변수를 0으로 시작해서 반복할 때마다 i를 더하고, 반복이 끝나면 합계를 반환하세요. n이 0이면 반복이 한 번도 일어나지 않아 0이 그대로 남습니다."
+  ],
+  "starter_code": "fn sum_to(n: u32) -> u32 {\n    todo!()\n}\n",
+  "reference_solution": "fn sum_to(n: u32) -> u32 {\n    let mut total = 0;\n    for i in 1..=n {\n        total += i;\n    }\n    total\n}\n",
+  "public_tests": "#[test]\nfn sums_four() {\n    assert_eq!(sum_to(4), 10);\n}\n\n#[test]\nfn sums_one() {\n    assert_eq!(sum_to(1), 1);\n}\n",
+  "hidden_tests": "#[test]\nfn zero_returns_zero() {\n    assert_eq!(sum_to(0), 0);\n}\n\n#[test]\nfn sums_ten() {\n    assert_eq!(sum_to(10), 55);\n}\n\n#[test]\nfn sums_hundred() {\n    assert_eq!(sum_to(100), 5050);\n}\n\n#[test]\nfn sums_upper_bound() {\n    assert_eq!(sum_to(1000), 500500);\n}\n"
+}

@@ -1,0 +1,21 @@
+{
+  "kind": "fix",
+  "title": "뒤쪽 글자만 남기고 가리기",
+  "description": "카드 번호나 전화번호를 화면에 보여 줄 때, 앞부분은 `*`로 가리고 **뒤쪽 `keep`글자만** 그대로 보여 주려고 합니다.\n\n`mask_text(text, keep)` 함수를 완성하세요.\n\n- `text`: 가릴 문자열\n- `keep`: 뒤에서부터 그대로 남길 글자 수 (0 이상의 정수)\n- 뒤쪽 `keep`글자를 제외한 나머지 글자는 모두 `*` 한 글자로 바꾼 새 문자열을 반환합니다.\n- `keep`이 문자열 길이 이상이면 아무것도 가리지 않고 원래 문자열을 그대로 반환합니다.\n- 빈 문자열이면 빈 문자열을 반환합니다.\n\n예시:\n\n```python\nmask_text(\"1234567890\", 4)  # \"******7890\"\nmask_text(\"hello\", 2)       # \"***lo\"\n```\n\n에디터에 있는 코드에는 버그가 하나 있어서 일부 테스트가 실패합니다. 코드와 실패한 테스트를 읽고 원인을 찾아 고쳐 보세요.\n\n### 필요한 문법\n\n- `n = len(word)` : 문자열의 길이(글자 수)를 구합니다.\n- `for k in range(len(word)):` : 0부터 길이-1까지 번호를 하나씩 돌며 반복합니다.\n- `ch = word[k]` : 문자열에서 k번째 글자를 꺼냅니다 (번호는 0부터 시작).\n- `out = \"\"` 그리고 `out += \"-\"` : 빈 문자열에서 시작해 글자를 뒤에 이어 붙입니다.\n- `if k < n - 2:` : 번호와 값을 비교하는 조건문입니다.",
+  "concepts": [
+    "문자열 순회",
+    "인덱싱",
+    "len()",
+    "문자열 이어 붙이기"
+  ],
+  "hints": [
+    "`keep`이 0일 때나 빈 문자열일 때는 통과하지만, 평범한 입력에서는 실패합니다. 어떤 글자가 가려지는지 결과를 자세히 살펴보세요.",
+    "`mask_text(\"hello\", 2)`를 손으로 따라가 보세요. length는 5이고, 가려야 하는 번호는 0, 1, 2입니다. 실제 코드는 어떤 번호까지 가리나요?",
+    "if 조건의 비교 연산자 경계가 한 칸 어긋나 있습니다. 가려야 할 마지막 번호와 조건이 참이 되는 마지막 번호가 같은지 확인하세요."
+  ],
+  "starter_code": "def mask_text(text, keep):\n    length = len(text)\n    result = \"\"\n    for i in range(length):\n        if i <= length - keep:\n            result += \"*\"\n        else:\n            result += text[i]\n    return result\n",
+  "reference_solution": "def mask_text(text, keep):\n    length = len(text)\n    result = \"\"\n    for i in range(length):\n        if i < length - keep:\n            result += \"*\"\n        else:\n            result += text[i]\n    return result\n",
+  "bug_summary": "버그는 `if i <= length - keep:` 조건에 있습니다. 가릴 글자는 번호가 `length - keep`보다 **작은** 글자들(`<`)인데, `<=`를 써서 남겨야 할 첫 글자까지 하나 더 가려 버립니다. 예를 들어 `mask_text(\"hello\", 2)`는 `\"***lo\"`가 되어야 하지만 `\"****o\"`가 됩니다. `mask_text(\"abc\", 3)`처럼 `keep`이 길이와 같을 때도 `\"*bc\"`가 되어 틀립니다. `keep`이 0이거나 빈 문자열일 때는 우연히 맞기 때문에 버그가 잘 드러나지 않습니다.",
+  "public_tests": "import unittest\nfrom solution import mask_text\n\n\nclass TestMaskPublic(unittest.TestCase):\n    def test_phone_number(self):\n        self.assertEqual(mask_text(\"1234567890\", 4), \"******7890\")\n\n    def test_keep_zero(self):\n        self.assertEqual(mask_text(\"abc\", 0), \"***\")\n\n    def test_empty(self):\n        self.assertEqual(mask_text(\"\", 3), \"\")\n",
+  "hidden_tests": "import unittest\nfrom solution import mask_text\n\n\nclass TestMaskHidden(unittest.TestCase):\n    def test_short_word(self):\n        self.assertEqual(mask_text(\"hello\", 2), \"***lo\")\n\n    def test_keep_equals_length(self):\n        self.assertEqual(mask_text(\"abc\", 3), \"abc\")\n\n    def test_keep_larger_than_length(self):\n        self.assertEqual(mask_text(\"ab\", 5), \"ab\")\n\n    def test_keep_one(self):\n        self.assertEqual(mask_text(\"secret\", 1), \"*****t\")\n\n    def test_keep_zero_masks_all(self):\n        self.assertEqual(mask_text(\"pw\", 0), \"**\")\n"
+}

@@ -1,0 +1,19 @@
+{
+  "kind": "implement",
+  "title": "도형 넓이 계산하기",
+  "description": "도형을 나타내는 `Shape` enum이 이미 정의되어 있습니다. 도형의 넓이를 돌려주는 함수를 구현하세요.\n\n```rust\npub enum Shape {\n    Circle(f64),          // 반지름\n    Rectangle(f64, f64),  // 가로, 세로\n    Square(f64),          // 한 변의 길이\n}\n\npub fn area(shape: &Shape) -> f64\n```\n\n- `Circle(r)`의 넓이는 `3.0 * r * r` 로 계산합니다 (원주율은 단순히 3.0으로 사용).\n- `Rectangle(w, h)`의 넓이는 `w * h`, `Square(s)`의 넓이는 `s * s` 입니다.\n\n**예시**\n- `area(&Shape::Rectangle(2.0, 5.0))` → `10.0`\n- `area(&Shape::Circle(2.0))` → `12.0`\n\n### 필요한 문법\n- `match animal { Animal::Dog => 1, Animal::Cat => 2 }` : enum의 각 variant별로 분기하는 match 식\n- `Pet::Fish(n) => n * 2` : variant 안의 값을 변수 `n`에 바인딩\n- `Pet::Bird(a, b) => a + b` : 값이 여러 개인 variant도 튜플처럼 풀어서 바인딩\n- `match *item { ... }` 또는 `match item { Item::Box(x) => *x }` : 참조로 받은 enum을 match할 때는 바인딩된 값이 참조일 수 있으므로 `*`로 값을 꺼냄",
+  "concepts": [
+    "데이터를 가진 enum",
+    "match 식",
+    "패턴 바인딩"
+  ],
+  "hints": [
+    "Shape의 variant가 세 가지이니 match의 팔(arm)도 세 개가 필요합니다.",
+    "각 팔에서 `Shape::Circle(r)`처럼 안에 든 값을 변수로 바인딩해서 계산에 쓰세요.",
+    "`match shape { Shape::Circle(r) => ..., Shape::Rectangle(w, h) => ..., Shape::Square(s) => ... }` 형태로 각 팔이 f64 값을 돌려주면 됩니다."
+  ],
+  "starter_code": "pub enum Shape {\n    Circle(f64),\n    Rectangle(f64, f64),\n    Square(f64),\n}\n\npub fn area(shape: &Shape) -> f64 {\n    todo!()\n}\n",
+  "reference_solution": "pub enum Shape {\n    Circle(f64),\n    Rectangle(f64, f64),\n    Square(f64),\n}\n\npub fn area(shape: &Shape) -> f64 {\n    match shape {\n        Shape::Circle(r) => 3.0 * r * r,\n        Shape::Rectangle(w, h) => w * h,\n        Shape::Square(s) => s * s,\n    }\n}\n",
+  "public_tests": "#[test]\nfn rectangle_area() {\n    assert_eq!(area(&Shape::Rectangle(2.0, 5.0)), 10.0);\n}\n\n#[test]\nfn circle_area() {\n    assert_eq!(area(&Shape::Circle(2.0)), 12.0);\n}\n",
+  "hidden_tests": "#[test]\nfn square_area() {\n    assert_eq!(area(&Shape::Square(4.0)), 16.0);\n}\n\n#[test]\nfn zero_sized_shapes() {\n    assert_eq!(area(&Shape::Circle(0.0)), 0.0);\n    assert_eq!(area(&Shape::Rectangle(0.0, 7.0)), 0.0);\n}\n\n#[test]\nfn fractional_values() {\n    assert_eq!(area(&Shape::Rectangle(1.5, 2.0)), 3.0);\n    assert_eq!(area(&Shape::Square(0.5)), 0.25);\n}\n\n#[test]\nfn unit_circle() {\n    assert_eq!(area(&Shape::Circle(1.0)), 3.0);\n}\n"
+}

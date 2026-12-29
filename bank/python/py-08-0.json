@@ -1,0 +1,19 @@
+{
+  "kind": "implement",
+  "title": "짧은 단어만 대문자로 모으기",
+  "description": "단어 리스트 `words`와 정수 `max_len`을 받아, 길이가 `max_len` 이하인 단어만 대문자로 바꾸고 **알파벳 순으로 정렬한 새 리스트**를 반환하는 함수를 작성하세요.\n\n```python\ndef short_words_upper(words, max_len):\n```\n\n- 원본 리스트는 바꾸지 않습니다.\n- 조건에 맞는 단어가 없으면 빈 리스트를 반환합니다.\n\n예시:\n- `short_words_upper([\"pear\", \"fig\", \"banana\", \"apple\"], 4)` → `[\"FIG\", \"PEAR\"]`\n- `short_words_upper([\"kiwi\", \"plum\"], 2)` → `[]`\n\n### 필요한 문법\n- `[n * 2 for n in nums]` : 리스트 컴프리헨션으로 각 원소를 변환해 새 리스트 만들기\n- `[n for n in nums if n > 10]` : `if`로 조건에 맞는 원소만 골라내기\n- `[s.lower() for s in names if len(s) < 5]` : 변환과 필터를 함께 쓰기\n- `sorted(items)` : 원본은 그대로 두고 정렬된 새 리스트 반환",
+  "concepts": [
+    "리스트 컴프리헨션",
+    "조건 필터링",
+    "sorted"
+  ],
+  "hints": [
+    "먼저 길이가 max_len 이하인 단어만 골라내는 컴프리헨션을 떠올려 보세요.",
+    "컴프리헨션 앞부분에서 w.upper()로 변환하고, 뒤에 if 조건을 붙이면 변환과 필터를 한 번에 할 수 있어요.",
+    "컴프리헨션으로 만든 리스트를 sorted(...)로 감싸면 알파벳 순으로 정렬된 새 리스트가 됩니다."
+  ],
+  "starter_code": "def short_words_upper(words, max_len):\n    \"\"\"길이가 max_len 이하인 단어만 대문자로 바꾸어 알파벳 순으로 정렬한 새 리스트를 반환한다.\"\"\"\n    pass\n",
+  "reference_solution": "def short_words_upper(words, max_len):\n    \"\"\"길이가 max_len 이하인 단어만 대문자로 바꾸어 알파벳 순으로 정렬한 새 리스트를 반환한다.\"\"\"\n    return sorted([w.upper() for w in words if len(w) <= max_len])\n",
+  "public_tests": "import unittest\nfrom solution import short_words_upper\n\n\nclass TestPublic(unittest.TestCase):\n    def test_example_filter_and_sort(self):\n        self.assertEqual(short_words_upper([\"pear\", \"fig\", \"banana\", \"apple\"], 4), [\"FIG\", \"PEAR\"])\n\n    def test_example_none_match(self):\n        self.assertEqual(short_words_upper([\"kiwi\", \"plum\"], 2), [])\n",
+  "hidden_tests": "import unittest\nfrom solution import short_words_upper\n\n\nclass TestHidden(unittest.TestCase):\n    def test_empty_input(self):\n        self.assertEqual(short_words_upper([], 5), [])\n\n    def test_boundary_length_included(self):\n        self.assertEqual(short_words_upper([\"abc\", \"abcd\"], 3), [\"ABC\"])\n\n    def test_all_match_sorted(self):\n        self.assertEqual(short_words_upper([\"dog\", \"cat\", \"bee\"], 10), [\"BEE\", \"CAT\", \"DOG\"])\n\n    def test_original_unchanged_and_duplicates(self):\n        words = [\"b\", \"a\", \"b\"]\n        result = short_words_upper(words, 1)\n        self.assertEqual(result, [\"A\", \"B\", \"B\"])\n        self.assertEqual(words, [\"b\", \"a\", \"b\"])\n"
+}

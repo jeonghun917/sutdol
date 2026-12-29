@@ -1,0 +1,21 @@
+{
+  "kind": "fix",
+  "title": "두 구분자 사이의 문자열 빌려오기",
+  "description": "텍스트에서 여는 구분자 `open`이 처음 나타나는 곳과, 그 **뒤에** 처음 나타나는 닫는 구분자 `close` 사이의 부분 문자열을 빌려 돌려주는 함수를 만듭니다.\n\n```rust\nfn between<'a>(text: &'a str, open: &str, close: &str) -> Option<&'a str>\n```\n\n- 반환값은 `text`의 일부를 가리키는 슬라이스이며, 새 `String`을 만들지 않습니다.\n- 구분자는 여러 글자여도 됩니다.\n- 여는 구분자나 (그 뒤의) 닫는 구분자가 없으면 `None`을 돌려줍니다.\n- 구분자 사이가 비어 있으면 `Some(\"\")`입니다.\n- 반환값은 `text`만 빌리므로, `open`/`close`가 먼저 사라져도 결과는 계속 쓸 수 있어야 합니다.\n\n예시:\n\n```rust\nbetween(\"id=[42];\", \"[\", \"]\")      // Some(\"42\")\nbetween(\"<<a>> <<b>>\", \"<<\", \">>\") // Some(\"a\")\n```\n\n에디터의 코드에는 버그가 하나 있어 일부 테스트가 실패합니다. 코드를 읽고 실패하는 테스트를 단서로 원인을 찾아 고쳐 보세요.\n\n### 필요한 문법\n\n- `fn pick<'a>(x: &'a str, y: &str) -> &'a str` : 반환값이 `x`만 빌린다고 라이프타임으로 표시\n- `s.find(\"ab\")` : 처음 나타나는 위치(바이트 인덱스)를 `Option<usize>`로 반환\n- `let n = s.find(\"x\")?;` : `None`이면 함수가 바로 `None`을 반환하고, `Some`이면 값을 꺼냄\n- `&s[2..]` : 2번째 바이트부터 끝까지의 슬라이스\n- `s.get(a..b)` : 범위가 올바르면 `Some(&str)`, 아니면 `None`\n- `s.len()` : 문자열의 바이트 길이",
+  "concepts": [
+    "라이프타임 표기",
+    "서로 다른 라이프타임 구분하기",
+    "문자열 슬라이스 반환",
+    "Option과 ? 연산자"
+  ],
+  "hints": [
+    "닫는 구분자의 위치를 구하는 줄을 보세요. 어디서부터 검색을 시작하고 있나요?",
+    "`between(\"a]b[c]d\", \"[\", \"]\")`에서 `start`와 `end`가 각각 얼마가 되는지 손으로 따라가 보세요.",
+    "닫는 구분자는 여는 구분자 '뒤'에서만 찾아야 합니다. 뒤쪽 슬라이스에서 찾으면 인덱스가 그 슬라이스 기준이 되니, 원래 텍스트 기준으로 되돌리는 처리도 필요합니다."
+  ],
+  "starter_code": "fn between<'a>(text: &'a str, open: &str, close: &str) -> Option<&'a str> {\n    let start = text.find(open)? + open.len();\n    let end = text.find(close)?;\n    text.get(start..end)\n}\n",
+  "reference_solution": "fn between<'a>(text: &'a str, open: &str, close: &str) -> Option<&'a str> {\n    let start = text.find(open)? + open.len();\n    let end = start + text[start..].find(close)?;\n    text.get(start..end)\n}\n",
+  "bug_summary": "버그는 `let end = text.find(close)?;` 줄입니다. 닫는 구분자를 텍스트 **처음부터** 찾기 때문에, 여는 구분자 앞에 닫는 구분자가 있거나 여는 구분자와 닫는 구분자가 같은 경우 엉뚱한 위치(여는 위치 이전)를 얻고, `get(start..end)`가 `None`이 됩니다.\n\n예: `between(\"a]b[c]d\", \"[\", \"]\")`는 `Some(\"c\")`여야 하지만 `None`이 나옵니다. `between(\"|ab| cd\", \"|\", \"|\")`도 `Some(\"ab\")`여야 하는데 `None`입니다.\n\n수정: `text[start..]`에서만 닫는 구분자를 찾고 `start`를 더해 원래 인덱스로 되돌립니다. `let end = start + text[start..].find(close)?;`",
+  "public_tests": "#[test]\nfn simple_brackets() {\n    assert_eq!(between(\"id=[42];\", \"[\", \"]\"), Some(\"42\"));\n}\n\n#[test]\nfn no_delimiters_returns_none() {\n    assert_eq!(between(\"plain text\", \"[\", \"]\"), None);\n}\n\n#[test]\nfn multi_char_delimiters() {\n    assert_eq!(between(\"<<a>> <<b>>\", \"<<\", \">>\"), Some(\"a\"));\n}\n",
+  "hidden_tests": "#[test]\nfn close_appears_before_open() {\n    assert_eq!(between(\"a]b[c]d\", \"[\", \"]\"), Some(\"c\"));\n}\n\n#[test]\nfn same_open_and_close() {\n    assert_eq!(between(\"|ab| cd\", \"|\", \"|\"), Some(\"ab\"));\n}\n\n#[test]\nfn empty_between_delimiters() {\n    assert_eq!(between(\"x[]y\", \"[\", \"]\"), Some(\"\"));\n}\n\n#[test]\nfn missing_close_after_open() {\n    assert_eq!(between(\"[abc\", \"[\", \"]\"), None);\n    assert_eq!(between(\"abc]\", \"[\", \"]\"), None);\n}\n\n#[test]\nfn result_outlives_delimiters() {\n    let result;\n    {\n        let o = String::from(\"(\");\n        let c = String::from(\")\");\n        result = between(\"f(x)\", &o, &c);\n    }\n    assert_eq!(result, Some(\"x\"));\n}\n"
+}

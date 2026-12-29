@@ -1,0 +1,19 @@
+{
+  "kind": "implement",
+  "title": "나이에 따른 입장료 계산",
+  "description": "나이를 받아 입장료를 돌려주는 함수 `entrance_fee(age)`를 작성하세요.\n\n- 나이가 7 미만이면 `0`\n- 7 이상 19 미만이면 `3000`\n- 19 이상 65 미만이면 `5000`\n- 65 이상이면 `2000`\n\n나이는 항상 0 이상의 정수라고 가정합니다.\n\n```python\nentrance_fee(5)   # → 0\nentrance_fee(30)  # → 5000\n```\n\n### 필요한 문법\n\n- `if score >= 90:` — 조건이 참일 때만 아래 들여쓴 코드를 실행\n- `elif score >= 80:` — 앞의 조건이 거짓일 때 다음 조건을 검사\n- `else:` — 앞의 모든 조건이 거짓일 때 실행\n- `return \"A\"` — 값을 돌려주고 함수를 즉시 끝냄 (early return)\n- `x < 10` , `x >= 3` — 값을 비교해 True/False를 만듦",
+  "concepts": [
+    "if/elif/else",
+    "비교 연산자",
+    "early return"
+  ],
+  "hints": [
+    "나이가 가장 어린 구간부터 차례로 검사해 보세요. 조건이 맞으면 바로 값을 돌려주면 됩니다.",
+    "`if age < 7:` 로 시작하고, 그다음 구간은 `elif`로 이어 붙이세요. 앞에서 이미 걸러졌으므로 `age < 19`만 써도 충분합니다.",
+    "`if age < 7` → 0, `elif age < 19` → 3000, `elif age < 65` → 5000, 나머지(`else`)는 2000을 return 하는 순서로 작성하세요."
+  ],
+  "starter_code": "def entrance_fee(age):\n    \"\"\"나이(age)에 맞는 입장료를 정수로 돌려준다.\n\n    7 미만: 0, 7 이상 19 미만: 3000,\n    19 이상 65 미만: 5000, 65 이상: 2000\n    \"\"\"\n    pass\n",
+  "reference_solution": "def entrance_fee(age):\n    \"\"\"나이(age)에 맞는 입장료를 정수로 돌려준다.\n\n    7 미만: 0, 7 이상 19 미만: 3000,\n    19 이상 65 미만: 5000, 65 이상: 2000\n    \"\"\"\n    if age < 7:\n        return 0\n    elif age < 19:\n        return 3000\n    elif age < 65:\n        return 5000\n    else:\n        return 2000\n",
+  "public_tests": "import unittest\nfrom solution import entrance_fee\n\n\nclass TestPublic(unittest.TestCase):\n    def test_child(self):\n        self.assertEqual(entrance_fee(5), 0)\n\n    def test_adult(self):\n        self.assertEqual(entrance_fee(30), 5000)\n",
+  "hidden_tests": "import unittest\nfrom solution import entrance_fee\n\n\nclass TestHidden(unittest.TestCase):\n    def test_zero_age(self):\n        self.assertEqual(entrance_fee(0), 0)\n\n    def test_boundary_seven(self):\n        self.assertEqual(entrance_fee(6), 0)\n        self.assertEqual(entrance_fee(7), 3000)\n\n    def test_boundary_nineteen(self):\n        self.assertEqual(entrance_fee(18), 3000)\n        self.assertEqual(entrance_fee(19), 5000)\n\n    def test_boundary_sixty_five(self):\n        self.assertEqual(entrance_fee(64), 5000)\n        self.assertEqual(entrance_fee(65), 2000)\n        self.assertEqual(entrance_fee(100), 2000)\n"
+}

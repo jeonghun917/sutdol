@@ -1,0 +1,471 @@
+{
+  "previewRequest": {
+    "title": "Python 자료구조",
+    "format": "md",
+    "text": "# 중복 검사\n중복 제거는 이미 나온 값을 제외하는 작업이다.\n집합을 이용하면 값의 포함 여부를 확인할 수 있다."
+  },
+  "previewResponse": {
+    "title": "Python 자료구조",
+    "format": "md",
+    "charCount": 63,
+    "sections": [
+      {
+        "id": "sect01",
+        "headingPath": [
+          "중복 검사"
+        ],
+        "ordinal": 0,
+        "start": 0,
+        "end": 63
+      }
+    ],
+    "duplicateId": null,
+    "warnings": [],
+    "existingProblems": 2,
+    "callCeiling": 100
+  },
+  "createRequest": {
+    "title": "Python 자료구조",
+    "format": "md",
+    "text": "# 중복 검사\n중복 제거는 이미 나온 값을 제외하는 작업이다.\n집합을 이용하면 값의 포함 여부를 확인할 수 있다."
+  },
+  "createResponse": {
+    "created": true,
+    "document": {
+      "id": "book01",
+      "title": "Python 자료구조",
+      "format": "md",
+      "revision": 1,
+      "currentVersionId": "vers01",
+      "pendingVersionId": null,
+      "status": "stored",
+      "autoNew": false,
+      "provider": null,
+      "model": null,
+      "sectionCount": 1,
+      "conceptCount": 0,
+      "problemCount": 0,
+      "createdAt": "2026-12-30T01:00:00.000Z",
+      "updatedAt": "2026-12-30T01:00:00.000Z"
+    }
+  },
+  "runRequest": {
+    "requestId": "18712b68-eb5c-43df-99d1-4e99a719a601",
+    "documents": [
+      {
+        "id": "book01",
+        "revision": 1
+      }
+    ],
+    "scope": "all",
+    "provider": "agy",
+    "model": "",
+    "autoNew": true,
+    "maxCalls": 100
+  },
+  "startResponse": {
+    "runId": "run001",
+    "status": "queued"
+  },
+  "runningResponse": {
+    "id": "run001",
+    "status": "running",
+    "phase": "classify",
+    "scope": "all",
+    "provider": "agy",
+    "model": "",
+    "documents": [
+      {
+        "id": "book01",
+        "versionId": "vers01"
+      }
+    ],
+    "chunks": {
+      "total": 1,
+      "done": 1
+    },
+    "problems": {
+      "total": 2,
+      "processed": 0,
+      "linked": 0,
+      "held": 0,
+      "noMatch": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    "calls": {
+      "used": 2,
+      "limit": 100
+    },
+    "errorCode": null,
+    "createdAt": "2026-12-30T01:00:00.000Z",
+    "updatedAt": "2026-12-30T01:00:00.000Z",
+    "canRevert": false
+  },
+  "doneResponse": {
+    "id": "run001",
+    "status": "done",
+    "phase": "publish",
+    "scope": "all",
+    "provider": "agy",
+    "model": "",
+    "documents": [
+      {
+        "id": "book01",
+        "versionId": "vers01"
+      }
+    ],
+    "chunks": {
+      "total": 1,
+      "done": 1
+    },
+    "problems": {
+      "total": 2,
+      "processed": 2,
+      "linked": 1,
+      "held": 0,
+      "noMatch": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "calls": {
+      "used": 2,
+      "limit": 100
+    },
+    "errorCode": null,
+    "createdAt": "2026-12-30T01:00:00.000Z",
+    "updatedAt": "2026-12-30T01:00:00.000Z",
+    "canRevert": true
+  },
+  "documentResponse": {
+    "id": "book01",
+    "title": "Python 자료구조",
+    "format": "md",
+    "revision": 2,
+    "currentVersionId": "vers01",
+    "pendingVersionId": null,
+    "status": "ready",
+    "autoNew": true,
+    "provider": "agy",
+    "model": "",
+    "sectionCount": 1,
+    "conceptCount": 1,
+    "problemCount": 1,
+    "createdAt": "2026-12-30T01:00:00.000Z",
+    "updatedAt": "2026-12-30T01:00:00.000Z",
+    "sections": [
+      {
+        "id": "sect01",
+        "headingPath": [
+          "중복 검사"
+        ],
+        "ordinal": 0,
+        "start": 0,
+        "end": 63
+      }
+    ]
+  },
+  "sectionResponse": {
+    "id": "sect01",
+    "headingPath": [
+      "중복 검사"
+    ],
+    "ordinal": 0,
+    "start": 0,
+    "end": 63,
+    "versionId": "vers01",
+    "text": "# 중복 검사\n중복 제거는 이미 나온 값을 제외하는 작업이다.\n집합을 이용하면 값의 포함 여부를 확인할 수 있다."
+  },
+  "conceptResponse": {
+    "id": "con001",
+    "label": "중복 제거",
+    "scope": "general",
+    "aliases": [
+      "중복 없애기"
+    ],
+    "definition": "이미 등장한 값을 제외해 한 번씩만 남긴다.",
+    "status": "active",
+    "revision": 1,
+    "problemCount": 1,
+    "sourceCount": 1,
+    "sources": [
+      {
+        "id": "src001",
+        "conceptId": "con001",
+        "documentId": "book01",
+        "versionId": "vers01",
+        "sectionId": "sect01",
+        "start": 8,
+        "end": 34,
+        "quote": "중복 제거는 이미 나온 값을 제외하는 작업이다."
+      }
+    ]
+  },
+  "extractReply": {
+    "chunkId": "chunk1",
+    "concepts": [
+      {
+        "label": "중복 제거",
+        "scope": "general",
+        "aliases": [
+          "중복 없애기"
+        ],
+        "definition": "이미 등장한 값을 제외해 한 번씩만 남긴다.",
+        "quote": "중복 제거는 이미 나온 값을 제외하는 작업이다.",
+        "occurrence": 0
+      }
+    ]
+  },
+  "classifyReply": {
+    "items": [
+      {
+        "problemId": "prob01",
+        "matches": [
+          {
+            "conceptId": "con001",
+            "role": "core",
+            "sourceId": "src001",
+            "confidence": 0.94,
+            "problemField": "description",
+            "problemExcerpt": "이미 방문한 사람은 제외하세요.",
+            "reason": "같은 방문자를 한 번만 남기는 것이 문제의 요구다."
+          }
+        ]
+      },
+      {
+        "problemId": "prob02",
+        "matches": []
+      }
+    ]
+  },
+  "queryRequest": {
+    "problemIds": [
+      "prob01",
+      "prob02"
+    ],
+    "conceptIds": [],
+    "match": "all",
+    "states": []
+  },
+  "queryResponse": {
+    "revision": 9,
+    "items": [
+      {
+        "problemId": "prob01",
+        "state": "linked",
+        "tags": [
+          {
+            "conceptId": "con001",
+            "label": "중복 제거",
+            "role": "core",
+            "origin": "auto",
+            "sourceCount": 1,
+            "overrideRevision": 0
+          }
+        ],
+        "heldCount": 0
+      },
+      {
+        "problemId": "prob02",
+        "state": "no_match",
+        "tags": [],
+        "heldCount": 0
+      }
+    ],
+    "total": 2,
+    "nextCursor": null
+  },
+  "evidenceResponse": {
+    "problemId": "prob01",
+    "state": "linked",
+    "tags": [
+      {
+        "conceptId": "con001",
+        "label": "중복 제거",
+        "role": "core",
+        "origin": "auto",
+        "sourceCount": 1,
+        "overrideRevision": 0
+      }
+    ],
+    "heldCount": 0,
+    "details": [
+      {
+        "conceptId": "con001",
+        "label": "중복 제거",
+        "role": "core",
+        "origin": "auto",
+        "sourceCount": 1,
+        "overrideRevision": 0,
+        "decision": "applied",
+        "evidence": [
+          {
+            "runId": "run001",
+            "source": {
+              "id": "src001",
+              "conceptId": "con001",
+              "documentId": "book01",
+              "versionId": "vers01",
+              "sectionId": "sect01",
+              "start": 8,
+              "end": 34,
+              "quote": "중복 제거는 이미 나온 값을 제외하는 작업이다."
+            },
+            "confidence": 0.94,
+            "problemField": "description",
+            "problemExcerpt": "이미 방문한 사람은 제외하세요.",
+            "reason": "같은 방문자를 한 번만 남기는 것이 문제의 요구다."
+          }
+        ]
+      }
+    ]
+  },
+  "overrideRequest": {
+    "action": "exclude",
+    "revision": 0
+  },
+  "overrideResponse": {
+    "problemId": "prob01",
+    "conceptId": "con001",
+    "action": "exclude",
+    "revision": 1,
+    "effective": false
+  },
+  "impactResponse": {
+    "revision": 2,
+    "removedAutoTags": 1,
+    "retainedByOtherSources": 0,
+    "retainedPins": 0,
+    "affectedRuns": []
+  },
+  "conflict": {
+    "error": "자료가 변경되었습니다. 최신 상태를 확인하세요.",
+    "code": "REVISION_CONFLICT",
+    "retryable": false
+  },
+  "searchRequest": {
+    "query": "중복 제거",
+    "documentIds": [
+      "book01"
+    ],
+    "mode": "auto",
+    "limit": 10
+  },
+  "relatedRequest": {
+    "problemId": "prob01",
+    "documentIds": [
+      "book01"
+    ],
+    "mode": "auto",
+    "limit": 10
+  },
+  "searchResponse": {
+    "usedMode": "hybrid",
+    "partial": false,
+    "pendingDocumentIds": [],
+    "fallbackCode": null,
+    "results": [
+      {
+        "passageId": "pass01",
+        "documentId": "book01",
+        "versionId": "vers01",
+        "sectionId": "sect01",
+        "title": "Python 자료구조",
+        "headingPath": [
+          "중복 검사"
+        ],
+        "excerpt": "중복 제거는 이미 나온 값을 제외하는 작업이다.",
+        "excerptStart": 8,
+        "excerptEnd": 34,
+        "highlights": [
+          {
+            "start": 0,
+            "end": 5
+          }
+        ],
+        "matchedBy": [
+          "lexical",
+          "semantic"
+        ]
+      }
+    ],
+    "total": 1,
+    "nextCursor": null
+  },
+  "keywordResponse": {
+    "usedMode": "keyword",
+    "partial": false,
+    "pendingDocumentIds": [],
+    "fallbackCode": "MODEL_ABSENT",
+    "results": [
+      {
+        "passageId": "pass01",
+        "documentId": "book01",
+        "versionId": "vers01",
+        "sectionId": "sect01",
+        "title": "Python 자료구조",
+        "headingPath": [
+          "중복 검사"
+        ],
+        "excerpt": "중복 제거는 이미 나온 값을 제외하는 작업이다.",
+        "excerptStart": 8,
+        "excerptEnd": 34,
+        "highlights": [
+          {
+            "start": 0,
+            "end": 5
+          }
+        ],
+        "matchedBy": [
+          "lexical"
+        ]
+      }
+    ],
+    "total": 1,
+    "nextCursor": null
+  },
+  "searchStatusResponse": {
+    "model": {
+      "state": "ready",
+      "profileId": "e5small-demo1",
+      "installable": false,
+      "bytes": null,
+      "license": null,
+      "source": null,
+      "dimension": 384
+    },
+    "documents": [
+      {
+        "documentId": "book01",
+        "versionId": "vers01",
+        "generation": "gen001",
+        "lexical": "ready",
+        "vector": "ready",
+        "processed": 1,
+        "total": 1,
+        "cleanupPending": false
+      }
+    ],
+    "activeTaskIds": []
+  },
+  "indexRequest": {
+    "requestId": "aa0df083-a57d-41f3-b234-10a556e9ffec",
+    "documentIds": [
+      "book01"
+    ],
+    "parts": "both"
+  },
+  "indexStartResponse": {
+    "taskId": "task01",
+    "status": "queued"
+  },
+  "indexTaskResponse": {
+    "id": "task01",
+    "kind": "index",
+    "status": "done",
+    "unit": "passages",
+    "processed": 1,
+    "total": 1,
+    "errorCode": null
+  }
+}

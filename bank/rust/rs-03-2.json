@@ -1,0 +1,21 @@
+{
+  "kind": "fix",
+  "title": "가장 긴 이름 꺼내기",
+  "description": "이름 목록을 **소유권째로 받아서**, 가장 긴 이름 하나를 꺼내 돌려주고 나머지 이름들도 함께 돌려주는 함수를 만듭니다.\n\n```rust\npub fn take_longest(names: Vec<String>) -> (String, Vec<String>)\n```\n\n규칙:\n- 길이는 `String::len()` 으로 비교합니다.\n- 가장 긴 이름이 여러 개이면 **목록에서 가장 앞에 있는 것**을 고릅니다.\n- 나머지 이름들은 원래 순서를 유지합니다.\n- 목록이 비어 있으면 `(String::new(), Vec::new())` 를 돌려줍니다.\n\n예시 1:\n```rust\ntake_longest(vec![\"Al\".to_string(), \"Bobby\".to_string(), \"Cy\".to_string()])\n// (\"Bobby\", [\"Al\", \"Cy\"])\n```\n\n예시 2:\n```rust\ntake_longest(vec![\"Ann\".to_string(), \"Bob\".to_string()])\n// (\"Ann\", [\"Bob\"])\n```\n\n에디터의 코드에는 버그가 하나 있고, 일부 테스트가 실패합니다. 코드와 테스트를 읽고 원인을 찾아 고쳐 보세요.\n\n### 필요한 문법\n\n- `let mut b = a;` : 값의 소유권을 `b`로 옮기고 `mut`로 수정 가능하게 만듦\n- `v.remove(i)` : `Vec`의 `i`번째 요소를 꺼내 소유권째 돌려줌 (뒤 요소는 앞으로 당겨짐)\n- `fn f(v: Vec<String>) -> (String, Vec<String>)` : 소유한 값을 받고 튜플로 여러 값을 돌려줌\n- `(x, rest)` : 튜플을 만들어 반환\n- `s.len()` / `v.is_empty()` : 길이 확인, 비어 있는지 확인\n- `String::new()`, `Vec::new()` : 빈 값 만들기\n- `for i in 1..v.len() { ... }` : 인덱스 범위 반복",
+  "concepts": [
+    "소유권 이동",
+    "값 반환",
+    "튜플 반환",
+    "Vec<String>"
+  ],
+  "hints": [
+    "소유권 이동 부분은 문제없어 보입니다. 가장 긴 이름의 위치(`best`)를 정하는 반복문을 살펴보세요.",
+    "이름 길이가 모두 같은 목록, 예를 들어 `[\"Ann\", \"Bob\"]` 으로 손으로 따라가며 `best`가 어떻게 변하는지 적어 보세요.",
+    "길이가 같을 때 `best`를 바꿀지 말지 결정하는 비교 연산자가 규칙(동점이면 가장 앞의 것)과 맞는지 확인해 보세요."
+  ],
+  "starter_code": "pub fn take_longest(names: Vec<String>) -> (String, Vec<String>) {\n    if names.is_empty() {\n        return (String::new(), Vec::new());\n    }\n    let mut best = 0;\n    for i in 1..names.len() {\n        if names[i].len() >= names[best].len() {\n            best = i;\n        }\n    }\n    let mut rest = names;\n    let longest = rest.remove(best);\n    (longest, rest)\n}\n",
+  "reference_solution": "pub fn take_longest(names: Vec<String>) -> (String, Vec<String>) {\n    if names.is_empty() {\n        return (String::new(), Vec::new());\n    }\n    let mut best = 0;\n    for i in 1..names.len() {\n        if names[i].len() > names[best].len() {\n            best = i;\n        }\n    }\n    let mut rest = names;\n    let longest = rest.remove(best);\n    (longest, rest)\n}\n",
+  "bug_summary": "**위치:** `for` 반복문 안의 비교 `names[i].len() >= names[best].len()`.\n\n**원인:** `>=` 때문에 길이가 같은 이름을 만나면 `best`가 뒤쪽 것으로 계속 바뀌어, 동점일 때 가장 앞이 아니라 가장 뒤의 이름을 고릅니다. 엄격한 비교 `>` 를 써야 먼저 나온 이름이 유지됩니다.\n\n**예시 입력:** `[\"Ann\", \"Bob\"]` → 기대값은 `(\"Ann\", [\"Bob\"])` 인데 버그 코드는 `(\"Bob\", [\"Ann\"])` 을 돌려줍니다.",
+  "public_tests": "fn s(items: &[&str]) -> Vec<String> {\n    items.iter().map(|x| x.to_string()).collect()\n}\n\n#[test]\nfn picks_unique_longest() {\n    let (longest, rest) = take_longest(s(&[\"Al\", \"Bobby\", \"Cy\"]));\n    assert_eq!(longest, \"Bobby\");\n    assert_eq!(rest, s(&[\"Al\", \"Cy\"]));\n}\n\n#[test]\nfn single_element() {\n    let (longest, rest) = take_longest(s(&[\"Solo\"]));\n    assert_eq!(longest, \"Solo\");\n    assert!(rest.is_empty());\n}\n",
+  "hidden_tests": "fn s(items: &[&str]) -> Vec<String> {\n    items.iter().map(|x| x.to_string()).collect()\n}\n\n#[test]\nfn tie_returns_first_of_two() {\n    let (longest, rest) = take_longest(s(&[\"Ann\", \"Bob\"]));\n    assert_eq!(longest, \"Ann\");\n    assert_eq!(rest, s(&[\"Bob\"]));\n}\n\n#[test]\nfn tie_among_many_keeps_earliest_and_order() {\n    let (longest, rest) = take_longest(s(&[\"a\", \"bob\", \"amy\", \"kim\"]));\n    assert_eq!(longest, \"bob\");\n    assert_eq!(rest, s(&[\"a\", \"amy\", \"kim\"]));\n}\n\n#[test]\nfn empty_input_gives_empty_outputs() {\n    let (longest, rest) = take_longest(Vec::new());\n    assert_eq!(longest, \"\");\n    assert!(rest.is_empty());\n}\n\n#[test]\nfn longest_at_end_and_order_kept() {\n    let (longest, rest) = take_longest(s(&[\"x\", \"yy\", \"zzzz\"]));\n    assert_eq!(longest, \"zzzz\");\n    assert_eq!(rest, s(&[\"x\", \"yy\"]));\n}\n"
+}

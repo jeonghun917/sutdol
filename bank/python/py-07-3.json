@@ -1,0 +1,73 @@
+{
+  "kind": "audit",
+  "title": "빈 칸 대체 문자가 있는 행 만들기",
+  "description": "`format_row` 함수를 확장해 주세요. 지금은 값들을 `sep`로 이어 붙이기만 합니다.\n\n요구사항:\n- 값 개수는 자유롭게 받습니다 (`*values`).\n- `None`인 값과 빈 문자열 `\"\"`인 값은 `missing` 인자(기본값 `\"-\"`)로 바꿔서 출력합니다.\n- `sep`(기본값 `\",\"`)와 `missing`은 키워드로만 지정할 수 있어야 합니다.\n- 값이 하나도 없으면 빈 문자열 `\"\"`을 반환합니다.\n- `format_table`은 지금처럼 옵션을 그대로 `format_row`에 넘겨 주면 됩니다.",
+  "concepts": [
+    "*args",
+    "키워드 전용 인자",
+    "기본값 인자",
+    "**kwargs 전달"
+  ],
+  "hints": [
+    "요구사항에 나열된 \"빈 값\"의 종류를 모두 적고, after_code의 if 조건이 각각을 잡아내는지 하나씩 확인해 보세요.",
+    "`*values` 뒤에 오는 매개변수가 어떻게 전달되어야 하는지, 위치 인자로 `\"|\"`를 넘기면 어디로 들어가는지 따라가 보세요.",
+    "`format_row()`처럼 인자가 없을 때 `parts`와 `sep.join(parts)`가 어떤 값이 되는지 직접 계산해 보세요."
+  ],
+  "before_code": "def format_row(*values, sep=\",\"):\n    return sep.join(str(v) for v in values)\n\n\ndef format_table(rows, **options):\n    return \"\\n\".join(format_row(*row, **options) for row in rows)\n",
+  "after_code": "def format_row(*values, sep=\",\", missing=\"-\"):\n    parts = []\n    for v in values:\n        if v is None:\n            parts.append(missing)\n        else:\n            parts.append(str(v))\n    return sep.join(parts)\n\n\ndef format_table(rows, **options):\n    return \"\\n\".join(format_row(*row, **options) for row in rows)\n",
+  "correct_code": "def format_row(*values, sep=\",\", missing=\"-\"):\n    parts = []\n    for v in values:\n        if v is None or v == \"\":\n            parts.append(missing)\n        else:\n            parts.append(str(v))\n    return sep.join(parts)\n\n\ndef format_table(rows, **options):\n    return \"\\n\".join(format_row(*row, **options) for row in rows)\n",
+  "report": "## 요약\n\n`format_row`에 빈 값 대체 기능을 추가했습니다. 반복문으로 값을 하나씩 검사해 필요하면 `missing`으로 바꾼 뒤 `sep`로 이어 붙입니다.\n\n## 변경 사항\n\n- `None`인 값은 `missing`(기본값 `\"-\"`)으로 대체됩니다.\n- 빈 문자열 `\"\"`도 `missing`으로 대체됩니다.\n- `sep`와 `missing`은 `*values` 뒤에 있어서 키워드로만 지정할 수 있습니다.\n- 값을 하나도 넘기지 않으면 빈 문자열 `\"\"`을 반환합니다.\n- `format_table`은 수정 없이 `**options`를 그대로 넘기므로 새 옵션도 바로 동작합니다.",
+  "claims": [
+    {
+      "text": "값이 None이면 missing 인자로 바꿔서 출력한다.",
+      "holds": true,
+      "why": "after_code의 `if v is None:` 분기에서 `parts.append(missing)`을 실행합니다. 예: `format_row(\"a\", None, \"b\")`는 `\"a,-,b\"`입니다."
+    },
+    {
+      "text": "빈 문자열 \"\"도 missing 인자로 바꿔서 출력한다.",
+      "holds": false,
+      "why": "조건이 `if v is None:` 뿐이라 빈 문자열은 else 분기로 가서 `str(\"\")`, 즉 그대로 빈 문자열이 됩니다. 예: `format_row(\"a\", \"\", \"b\")`는 `\"a,-,b\"`가 아니라 `\"a,,b\"`입니다."
+    },
+    {
+      "text": "sep와 missing은 키워드로만 지정할 수 있고, 위치 인자로 넘긴 값은 모두 출력할 값으로 취급된다.",
+      "holds": true,
+      "why": "`*values` 뒤에 `sep`, `missing`이 있어 키워드 전용입니다. 예: `format_row(\"a\", \"b\", \"|\")`는 `\"|\"`도 값으로 취급해 `\"a,b,|\"`가 되고, `sep=\"|\"`로 넘기면 `\"a|b\"`가 됩니다."
+    },
+    {
+      "text": "값을 하나도 넘기지 않으면 빈 문자열을 반환한다.",
+      "holds": true,
+      "why": "`values`가 비면 `parts`가 빈 리스트로 남고, `\",\".join([])`은 `\"\"`입니다."
+    }
+  ],
+  "claim_tests": "import unittest\nfrom solution import format_row\n\n\nclass TestClaims(unittest.TestCase):\n    def test_claim_1(self):\n        self.assertEqual(format_row(\"a\", None, \"b\"), \"a,-,b\")\n        self.assertEqual(format_row(\"a\", None, missing=\"?\"), \"a,?\")\n\n    def test_claim_2(self):\n        self.assertEqual(format_row(\"a\", \"\", \"b\"), \"a,-,b\")\n        self.assertEqual(format_row(\"\", missing=\"?\"), \"?\")\n\n    def test_claim_3(self):\n        self.assertEqual(format_row(\"a\", \"b\", sep=\"|\"), \"a|b\")\n        self.assertEqual(format_row(\"a\", \"b\", \"|\"), \"a,b,|\")\n\n    def test_claim_4(self):\n        self.assertEqual(format_row(), \"\")\n",
+  "evidence": [
+    [
+      {
+        "name": "test_claim_1",
+        "status": "pass",
+        "message": ""
+      }
+    ],
+    [
+      {
+        "name": "test_claim_2",
+        "status": "fail",
+        "message": "Traceback (most recent call last):\n  File \"test_claims.py\", line 11, in test_claim_2\n    self.assertEqual(format_row(\"a\", \"\", \"b\"), \"a,-,b\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'a,,b' != 'a,-,b'\n- a,,b\n+ a,-,b\n?   +\n\n"
+      }
+    ],
+    [
+      {
+        "name": "test_claim_3",
+        "status": "pass",
+        "message": ""
+      }
+    ],
+    [
+      {
+        "name": "test_claim_4",
+        "status": "pass",
+        "message": ""
+      }
+    ]
+  ]
+}

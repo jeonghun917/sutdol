@@ -1,0 +1,19 @@
+{
+  "kind": "implement",
+  "title": "글자 개수 세기",
+  "description": "문자열을 받아 각 글자가 몇 번 나오는지 세어 딕셔너리로 돌려주는 함수를 작성하세요.\n\n```python\ndef count_chars(text):\n```\n\n- 키는 글자, 값은 그 글자가 나온 횟수입니다.\n- 공백도 하나의 글자로 셉니다.\n- 빈 문자열이면 빈 딕셔너리 `{}`를 돌려줍니다.\n\n**예시**\n- `count_chars(\"banana\")` → `{\"b\": 1, \"a\": 3, \"n\": 2}`\n- `count_chars(\"aab\")` → `{\"a\": 2, \"b\": 1}`\n\n### 필요한 문법\n- `scores = {}` : 빈 딕셔너리를 만듭니다.\n- `scores[\"kim\"] = 10` : 키에 값을 저장하거나 덮어씁니다.\n- `scores.get(\"lee\", 0)` : 키가 있으면 그 값을, 없으면 기본값 0을 돌려줍니다.\n- `\"kim\" in scores` : 키가 딕셔너리에 있는지 확인합니다.",
+  "concepts": [
+    "딕셔너리 만들기",
+    "get으로 기본값 사용",
+    "문자열 반복"
+  ],
+  "hints": [
+    "빈 딕셔너리를 하나 만들고, 문자열의 글자를 for 문으로 하나씩 살펴보세요.",
+    "각 글자마다 지금까지 센 횟수를 알아야 합니다. 아직 나오지 않은 글자는 get(글자, 0)으로 0부터 시작할 수 있어요.",
+    "for 문 안에서 counts[글자] = counts.get(글자, 0) + 1 처럼 횟수를 1 늘려 저장하고, 마지막에 딕셔너리를 return 하세요."
+  ],
+  "starter_code": "def count_chars(text):\n    \"\"\"문자열 text에서 각 글자가 나온 횟수를 담은 딕셔너리를 돌려준다.\"\"\"\n    pass\n",
+  "reference_solution": "def count_chars(text):\n    \"\"\"문자열 text에서 각 글자가 나온 횟수를 담은 딕셔너리를 돌려준다.\"\"\"\n    counts = {}\n    for ch in text:\n        counts[ch] = counts.get(ch, 0) + 1\n    return counts\n",
+  "public_tests": "import unittest\nfrom solution import count_chars\n\n\nclass TestPublic(unittest.TestCase):\n    def test_banana(self):\n        self.assertEqual(count_chars(\"banana\"), {\"b\": 1, \"a\": 3, \"n\": 2})\n\n    def test_aab(self):\n        self.assertEqual(count_chars(\"aab\"), {\"a\": 2, \"b\": 1})\n",
+  "hidden_tests": "import unittest\nfrom solution import count_chars\n\n\nclass TestHidden(unittest.TestCase):\n    def test_empty_string(self):\n        self.assertEqual(count_chars(\"\"), {})\n\n    def test_single_char(self):\n        self.assertEqual(count_chars(\"x\"), {\"x\": 1})\n\n    def test_spaces_are_counted(self):\n        self.assertEqual(count_chars(\"a b a\"), {\"a\": 2, \" \": 2, \"b\": 1})\n\n    def test_case_sensitive(self):\n        self.assertEqual(count_chars(\"aA\"), {\"a\": 1, \"A\": 1})\n"
+}

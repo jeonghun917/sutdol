@@ -1,0 +1,19 @@
+{
+  "kind": "implement",
+  "title": "가장 큰 값 찾기",
+  "description": "슬라이스에서 가장 큰 원소를 돌려주는 제네릭 함수를 구현하세요. 정수, 실수, 문자 등 비교할 수 있는 타입이면 무엇이든 동작해야 합니다.\n\n```rust\npub fn largest<T: PartialOrd + Copy>(items: &[T]) -> Option<T>\n```\n\n- 슬라이스가 비어 있으면 `None`을 반환합니다.\n- 그렇지 않으면 가장 큰 원소를 `Some`에 담아 반환합니다.\n- 가장 큰 값이 여러 개여도 값은 같으므로 하나만 반환하면 됩니다.\n\n**예시**\n- `largest(&[3, 9, 2])` → `Some(9)`\n- `largest(&[1.5, 0.5])` → `Some(1.5)`\n\n### 필요한 문법\n- `fn pick<T>(v: &[T]) -> usize` : 타입 매개변수 `T`를 가진 제네릭 함수 선언\n- `fn show<T: std::fmt::Debug>(x: T)` : `T`가 `Debug`를 구현해야 한다는 트레이트 바운드\n- `fn calc<T: PartialOrd + Copy>(x: T)` : `+`로 여러 바운드를 함께 요구\n- `fn calc<T>(x: T) where T: PartialOrd + Copy` : 같은 제약을 `where` 절로 쓰는 방법\n- `for &item in list { ... }` : 슬라이스를 순회하며 `Copy` 타입의 값을 바로 꺼내는 패턴\n- `let first = *list.first()?;` : 첫 원소를 꺼내고, 없으면 `None`을 즉시 반환 (`Copy`이므로 `*`로 복사)\n- `if a > b { ... }` : `PartialOrd`가 있으면 제네릭 타입끼리도 비교 가능",
+  "concepts": [
+    "제네릭 함수",
+    "트레이트 바운드",
+    "PartialOrd와 Copy"
+  ],
+  "hints": [
+    "함수 시그니처에 이미 `T: PartialOrd + Copy`가 있습니다. `PartialOrd` 덕분에 `>`로 비교할 수 있고, `Copy` 덕분에 값을 복사해서 꺼낼 수 있어요.",
+    "빈 슬라이스는 첫 원소가 없다는 뜻입니다. `items.first()`는 `Option<&T>`를 돌려주니 `?`로 `None`을 바로 반환할 수 있습니다.",
+    "첫 원소를 `best`에 복사해 두고, 슬라이스를 순회하며 더 큰 값을 만나면 `best`를 갱신한 뒤 마지막에 `Some(best)`를 반환하세요."
+  ],
+  "starter_code": "pub fn largest<T: PartialOrd + Copy>(items: &[T]) -> Option<T> {\n    todo!()\n}\n",
+  "reference_solution": "pub fn largest<T: PartialOrd + Copy>(items: &[T]) -> Option<T> {\n    let mut best = *items.first()?;\n    for &x in items {\n        if x > best {\n            best = x;\n        }\n    }\n    Some(best)\n}\n",
+  "public_tests": "#[test]\nfn largest_of_integers() {\n    assert_eq!(largest(&[3, 9, 2]), Some(9));\n}\n\n#[test]\nfn largest_of_floats() {\n    assert_eq!(largest(&[1.5, 0.5]), Some(1.5));\n}\n",
+  "hidden_tests": "#[test]\nfn empty_slice_gives_none() {\n    let v: Vec<i32> = vec![];\n    assert_eq!(largest(&v), None);\n}\n\n#[test]\nfn single_element() {\n    assert_eq!(largest(&[42]), Some(42));\n}\n\n#[test]\nfn all_negative_numbers() {\n    assert_eq!(largest(&[-5, -2, -9]), Some(-2));\n}\n\n#[test]\nfn works_for_chars_and_strs() {\n    assert_eq!(largest(&['a', 'z', 'm']), Some('z'));\n    assert_eq!(largest(&[\"apple\", \"pear\", \"fig\"]), Some(\"pear\"));\n}\n"
+}

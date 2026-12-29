@@ -1,0 +1,73 @@
+{
+  "kind": "audit",
+  "title": "처음 n개의 서로 다른 값만 지연 방식으로 꺼내기",
+  "description": "`take_unique(iterable, n)`을 제너레이터로 바꿔 주세요. 지금은 입력을 전부 읽어 리스트를 만든 뒤 잘라 내므로 무한 스트림에서는 끝나지 않습니다.\n\n요구사항:\n- 입력에서 처음 등장한 순서대로, 중복을 제외한 값을 최대 `n`개 내보냅니다.\n- 지연 평가를 하므로 `itertools.count()` 같은 무한 이터러블에도 동작해야 합니다.\n- `n`개를 채우면 소스에서 요소를 더 꺼내지 않고 바로 멈춥니다. 같은 이터레이터를 이어서 쓸 때 다음 요소가 사라지면 안 됩니다.\n- `n`이 0이면 아무것도 내보내지 않습니다.\n- `n`이 음수이면 `ValueError`를 발생시킵니다.\n- 서로 다른 값이 `n`개보다 적으면 있는 만큼만 내보냅니다.",
+  "concepts": [
+    "제너레이터 함수와 yield",
+    "지연 평가",
+    "무한 이터러블 다루기",
+    "set으로 중복 제거"
+  ],
+  "hints": [
+    "`len(seen) >= n` 검사가 `for item in iterable:`로 요소를 꺼내기 전에 실행되는지, 꺼낸 후에 실행되는지 줄 순서를 따라가 보세요.",
+    "`take_unique(iter([1, 2, 3, 4]), 2)`를 끝까지 소비한 뒤, 같은 이터레이터에 `next`를 호출하면 무엇이 나올지 한 단계씩 추적해 보세요.",
+    "n이 0일 때와 음수일 때 각각 어느 줄에서 어떻게 끝나는지, 무한 이터러블이 들어와도 루프가 끝나는 조건이 있는지 확인해 보세요."
+  ],
+  "before_code": "def take_unique(iterable, n):\n    result = []\n    for item in iterable:\n        if item not in result:\n            result.append(item)\n    return result[:n]\n",
+  "after_code": "def take_unique(iterable, n):\n    if n < 0:\n        raise ValueError(\"n은 0 이상이어야 합니다\")\n    seen = set()\n    for item in iterable:\n        if len(seen) >= n:\n            return\n        if item in seen:\n            continue\n        seen.add(item)\n        yield item\n",
+  "correct_code": "def take_unique(iterable, n):\n    if n < 0:\n        raise ValueError(\"n은 0 이상이어야 합니다\")\n    if n == 0:\n        return\n    seen = set()\n    for item in iterable:\n        if item in seen:\n            continue\n        seen.add(item)\n        yield item\n        if len(seen) >= n:\n            return\n",
+  "report": "## 요약\n\n`take_unique`를 리스트를 만드는 방식에서 제너레이터 방식으로 바꿨습니다. 이제 필요한 만큼만 읽고 멈춥니다.\n\n## 변경 내용\n\n- 처음 등장한 순서를 유지하면서 중복을 건너뛰고, 서로 다른 값을 최대 `n`개 내보냅니다. 중복 확인은 `set`으로 합니다.\n- 제너레이터로 구현했으므로 `itertools.count()` 같은 무한 이터러블에서도 동작합니다.\n- `n`개를 채운 직후 소스에서 더 이상 요소를 꺼내지 않고 멈춥니다. 같은 이터레이터를 이어서 사용해도 다음 요소가 소비되지 않습니다.\n- `n`이 0이면 빈 결과를 내보내고, `n`이 음수이면 `ValueError`를 발생시킵니다.",
+  "claims": [
+    {
+      "text": "입력에서 처음 등장한 순서를 유지하며 중복을 제외한 값을 최대 n개 내보낸다.",
+      "holds": true,
+      "why": "`seen` 집합으로 이미 본 값을 `continue`로 건너뛰고, 새 값만 `yield`하므로 첫 등장 순서가 유지됩니다. 개수 제한은 루프 맨 앞의 `len(seen) >= n` 검사가 맡습니다."
+    },
+    {
+      "text": "n개를 채운 직후에는 소스에서 요소를 더 꺼내지 않고 멈춘다.",
+      "holds": false,
+      "why": "`len(seen) >= n` 검사가 `for item in iterable:`로 다음 요소를 꺼낸 뒤에 실행됩니다. 그래서 n개를 내보낸 다음에도 요소 하나를 더 소비한 뒤에야 return합니다. 예를 들어 `it = iter([1,2,3,4])`로 `list(take_unique(it, 2))`를 실행하면 3이 이미 소비되어 `next(it)`가 3이 아니라 4를 돌려줍니다. 올바른 코드는 `yield` 직후에 검사해야 합니다."
+    },
+    {
+      "text": "itertools.count() 같은 무한 이터러블에도 동작하며 유한한 개수만 내보내고 끝난다.",
+      "holds": true,
+      "why": "입력을 리스트로 모으지 않고 `for` 루프에서 하나씩 처리하며 `len(seen) >= n`이 되면 return하므로, 무한 소스에서도 끝납니다. 요소 하나를 더 소비하는 문제는 있지만 종료는 보장됩니다."
+    },
+    {
+      "text": "n이 0이면 빈 결과를 내보내고, n이 음수이면 ValueError를 발생시킨다.",
+      "holds": true,
+      "why": "맨 앞의 `if n < 0` 검사에서 `ValueError`를 발생시킵니다(제너레이터이므로 첫 `next` 때 발생). n이 0이면 첫 요소를 꺼낸 뒤 `len(seen) >= 0`이 참이라 바로 return하므로 결과가 비어 있습니다."
+    }
+  ],
+  "claim_tests": "import unittest\nfrom itertools import count\nfrom solution import take_unique\n\n\nclass TestClaims(unittest.TestCase):\n    def test_claim_1(self):\n        self.assertEqual(list(take_unique([3, 1, 3, 2, 1, 4], 3)), [3, 1, 2])\n        self.assertEqual(list(take_unique([1, 1, 2], 5)), [1, 2])\n\n    def test_claim_2(self):\n        it = iter([1, 2, 3, 4])\n        out = list(take_unique(it, 2))\n        self.assertEqual(out, [1, 2])\n        self.assertEqual(next(it), 3)\n\n    def test_claim_3(self):\n        self.assertEqual(list(take_unique(count(), 3)), [0, 1, 2])\n\n    def test_claim_4(self):\n        self.assertEqual(list(take_unique([1, 2], 0)), [])\n        with self.assertRaises(ValueError):\n            list(take_unique([1], -1))\n",
+  "evidence": [
+    [
+      {
+        "name": "test_claim_1",
+        "status": "pass",
+        "message": ""
+      }
+    ],
+    [
+      {
+        "name": "test_claim_2",
+        "status": "fail",
+        "message": "Traceback (most recent call last):\n  File \"test_claims.py\", line 15, in test_claim_2\n    self.assertEqual(next(it), 3)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 4 != 3\n"
+      }
+    ],
+    [
+      {
+        "name": "test_claim_3",
+        "status": "pass",
+        "message": ""
+      }
+    ],
+    [
+      {
+        "name": "test_claim_4",
+        "status": "pass",
+        "message": ""
+      }
+    ]
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "kind": "fix",
+  "title": "k의 배수 개수 세기",
+  "description": "`count_multiples(n, k)` 함수를 완성하는 문제입니다. 1부터 `n`까지의 정수 중에서 `k`로 나누어떨어지는 수(`k`의 배수)가 몇 개인지 반환합니다.\n\n- `n`은 0 이상의 정수, `k`는 1 이상의 정수입니다.\n- `n`이 0이면 세어 볼 수가 없으므로 `0`을 반환합니다.\n\n**예시**\n\n```python\ncount_multiples(10, 3)  # 3, 3 6 9\ncount_multiples(10, 5)  # 2, 5 10\n```\n\n에디터에 있는 코드에는 버그가 있어서 일부 테스트가 실패합니다. 코드와 실패한 테스트를 읽고 버그를 찾아 고쳐 보세요.\n\n### 필요한 문법\n\n- `for day in range(2, 8):` : 2부터 7까지(끝 값 8은 포함하지 않음) 한 번씩 반복합니다.\n- `total = 0` : 반복 전에 누적할 변수를 0으로 준비합니다.\n- `total += 1` : 변수의 값을 1 늘립니다.\n- `if x % 4 == 0:` : x를 4로 나눈 나머지가 0이면(4의 배수이면) 실행합니다.\n- `return total` : 계산한 값을 함수의 결과로 돌려줍니다.",
+  "concepts": [
+    "for 반복문",
+    "range",
+    "누적 변수",
+    "나머지 연산"
+  ],
+  "hints": [
+    "반복문이 어떤 숫자들을 실제로 돌아보는지 확인해 보세요. 특히 마지막으로 확인하는 숫자가 무엇인지 보세요.",
+    "`count_multiples(6, 6)`처럼 `n` 자신이 `k`의 배수인 입력을 손으로 따라가 보세요. 6이 검사되나요?",
+    "`range(a, b)`는 `b`를 포함하지 않습니다. 그래서 `n`이 검사에서 빠지는 경계 문제가 생깁니다."
+  ],
+  "starter_code": "def count_multiples(n, k):\n    count = 0\n    for number in range(1, n):\n        if number % k == 0:\n            count += 1\n    return count\n",
+  "reference_solution": "def count_multiples(n, k):\n    count = 0\n    for number in range(1, n + 1):\n        if number % k == 0:\n            count += 1\n    return count\n",
+  "bug_summary": "버그는 `for number in range(1, n):` 줄에 있습니다. `range(1, n)`은 `n`을 포함하지 않고 `n - 1`까지만 반복하기 때문에, `n` 자체가 `k`의 배수일 때 그 수를 세지 못합니다. `range(1, n + 1)`로 고치면 됩니다.\n\n예를 들어 `count_multiples(10, 5)`는 5와 10을 세어 2가 나와야 하지만, 버그가 있는 코드는 5만 세어 1을 반환합니다. `count_multiples(1, 1)`도 1이 나와야 하는데 0이 나옵니다.",
+  "public_tests": "import unittest\nfrom solution import count_multiples\n\n\nclass TestPublic(unittest.TestCase):\n    def test_three_multiples_of_three(self):\n        self.assertEqual(count_multiples(10, 3), 3)\n\n    def test_two_multiples_of_five(self):\n        self.assertEqual(count_multiples(10, 5), 2)\n\n    def test_zero_n(self):\n        self.assertEqual(count_multiples(0, 3), 0)\n\n\nif __name__ == '__main__':\n    unittest.main()\n",
+  "hidden_tests": "import unittest\nfrom solution import count_multiples\n\n\nclass TestHidden(unittest.TestCase):\n    def test_n_equals_k(self):\n        self.assertEqual(count_multiples(6, 6), 1)\n\n    def test_single_number_one(self):\n        self.assertEqual(count_multiples(1, 1), 1)\n\n    def test_last_number_is_multiple(self):\n        self.assertEqual(count_multiples(20, 4), 5)\n\n    def test_k_larger_than_n(self):\n        self.assertEqual(count_multiples(5, 7), 0)\n\n    def test_k_is_one_counts_all(self):\n        self.assertEqual(count_multiples(8, 1), 8)\n\n\nif __name__ == '__main__':\n    unittest.main()\n"
+}

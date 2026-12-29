@@ -1,0 +1,19 @@
+{
+  "kind": "implement",
+  "title": "이름 첫 글자와 마지막 글자",
+  "description": "문자열 `word`가 주어질 때, 첫 글자와 마지막 글자를 `\"첫글자-마지막글자\"` 형태로 이어 붙인 문자열을 반환하는 함수를 작성하세요.\n\n- 시그니처: `def first_and_last(word):`\n- `word`는 항상 길이가 1 이상인 문자열입니다.\n- 글자가 하나뿐이면 그 글자가 첫 글자이면서 마지막 글자입니다.\n\n예시:\n- `first_and_last(\"python\")` → `\"p-n\"`\n- `first_and_last(\"apple\")` → `\"a-e\"`\n\n### 필요한 문법\n- `s = \"banana\"; s[0]` — 인덱스 0은 첫 글자 (결과: `\"b\"`)\n- `s[-1]` — 음수 인덱스는 뒤에서부터 세며, -1은 마지막 글자\n- `f\"{a}+{b}\"` — f-string으로 변수 값을 문자열 안에 넣기",
+  "concepts": [
+    "문자열 인덱싱",
+    "음수 인덱스",
+    "f-string"
+  ],
+  "hints": [
+    "문자열도 리스트처럼 인덱스로 한 글자씩 꺼낼 수 있어요. 첫 글자는 몇 번 인덱스일까요?",
+    "마지막 글자는 길이를 계산하지 않아도 음수 인덱스 -1로 바로 꺼낼 수 있어요.",
+    "첫 글자 word[0]과 마지막 글자 word[-1]을 f-string으로 가운데 '-'를 두고 이어 붙여 반환하세요."
+  ],
+  "starter_code": "def first_and_last(word):\n    \"\"\"word의 첫 글자와 마지막 글자를 '첫-마지막' 형태의 문자열로 반환한다.\"\"\"\n    pass\n",
+  "reference_solution": "def first_and_last(word):\n    \"\"\"word의 첫 글자와 마지막 글자를 '첫-마지막' 형태의 문자열로 반환한다.\"\"\"\n    return f\"{word[0]}-{word[-1]}\"\n",
+  "public_tests": "import unittest\nfrom solution import first_and_last\n\n\nclass TestPublic(unittest.TestCase):\n    def test_python(self):\n        self.assertEqual(first_and_last(\"python\"), \"p-n\")\n\n    def test_apple(self):\n        self.assertEqual(first_and_last(\"apple\"), \"a-e\")\n",
+  "hidden_tests": "import unittest\nfrom solution import first_and_last\n\n\nclass TestHidden(unittest.TestCase):\n    def test_single_character(self):\n        self.assertEqual(first_and_last(\"a\"), \"a-a\")\n\n    def test_two_characters(self):\n        self.assertEqual(first_and_last(\"ab\"), \"a-b\")\n\n    def test_same_first_and_last(self):\n        self.assertEqual(first_and_last(\"level\"), \"l-l\")\n\n    def test_korean_word(self):\n        self.assertEqual(first_and_last(\"대한민국\"), \"대-국\")\n"
+}

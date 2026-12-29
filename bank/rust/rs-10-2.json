@@ -1,0 +1,21 @@
+{
+  "kind": "fix",
+  "title": "배수의 제곱 앞에서 n개",
+  "description": "정수 슬라이스에서 `k`의 배수만 골라 제곱한 뒤, **앞에서부터 최대 `n`개**를 `Vec<i32>`로 돌려주는 함수를 작성한 코드입니다.\n\n```rust\npub fn first_squares(nums: &[i32], k: i32, n: usize) -> Vec<i32>\n```\n\n- `k`는 항상 0보다 큽니다.\n- 결과의 순서는 입력 순서를 그대로 따릅니다.\n- 조건을 만족하는 값이 `n`개보다 적으면 있는 만큼만 돌려줍니다.\n\n**예시**\n\n- `first_squares(&[1, 2, 3, 4, 5, 6], 2, 2)` → `[4, 16]` (2, 4가 배수이고 앞의 2개를 제곱)\n- `first_squares(&[3, 5, 6, 9], 3, 10)` → `[9, 36, 81]`\n\n에디터의 코드에는 버그가 하나 있어서 일부 테스트가 실패합니다. 코드와 실패하는 테스트를 읽고 원인을 찾아 고쳐 보세요.\n\n### 필요한 문법\n\n- `v.iter()` — 벡터나 슬라이스의 각 요소를 참조로 순회하는 반복자를 만듭니다. 예: `let it = prices.iter();`\n- `.filter(|&&x| x > 10)` — 조건이 참인 요소만 남깁니다. `iter()` 뒤에서는 요소가 `&i32`이고 filter는 그 참조를 한 번 더 받으므로 `&&x`로 풉니다.\n- `.map(|&x| x + 1)` — 각 요소를 변환하는 클로저를 적용합니다. 예: `.map(|&x| x * 3)`\n- `.take(3)` — 앞에서 최대 3개까지만 가져옵니다. 예: `words.iter().take(3)`\n- `.collect()` — 반복자를 컬렉션으로 모읍니다. 반환 타입이 `Vec<i32>`이면 예: `let out: Vec<i32> = it.collect();`\n- 어댑터는 메서드 체인으로 이어지며 앞에서부터 차례대로 적용됩니다. 예: `a.iter().filter(...).map(...)`",
+  "concepts": [
+    "filter/map 체이닝",
+    "take와 지연 평가",
+    "어댑터 순서",
+    "collect로 Vec 만들기"
+  ],
+  "hints": [
+    "결과가 `n`개보다 적게 나오거나 엉뚱한 값이 나오는 테스트를 보세요. 입력 앞부분에 배수가 아닌 값이 섞여 있을 때 어떻게 되는지 확인해 보세요.",
+    "체인의 각 어댑터가 어떤 순서로 적용되는지 손으로 따라가 보세요. `first_squares(&[1, 2, 3, 4, 5, 6], 2, 2)`에서 `take(2)`를 지난 직후 어떤 요소들이 남나요?",
+    "로직 자체는 맞지만 어댑터의 순서가 문제입니다. \"몇 개를 가져올지\"를 정하는 시점이 \"조건에 맞는 값을 고르는\" 시점보다 앞서 있습니다."
+  ],
+  "starter_code": "pub fn first_squares(nums: &[i32], k: i32, n: usize) -> Vec<i32> {\n    nums.iter()\n        .take(n)\n        .filter(|&&x| x % k == 0)\n        .map(|&x| x * x)\n        .collect()\n}\n",
+  "reference_solution": "pub fn first_squares(nums: &[i32], k: i32, n: usize) -> Vec<i32> {\n    nums.iter()\n        .filter(|&&x| x % k == 0)\n        .map(|&x| x * x)\n        .take(n)\n        .collect()\n}\n",
+  "bug_summary": "**위치:** 반복자 체인에서 `.take(n)`이 `.filter(...)`보다 앞에 있습니다.\n\n**원인:** `take(n)`이 먼저 적용되면 배수인지 확인하기도 전에 입력의 앞 `n`개 요소만 남습니다. 그래서 \"조건을 만족하는 값 중 앞의 `n`개\"가 아니라 \"앞의 `n`개 중 조건을 만족하는 값\"이 됩니다. `take`는 filter/map 뒤로 옮겨야 합니다.\n\n**예시 입력:** `first_squares(&[1, 2, 3, 4, 5, 6], 2, 2)`는 `[4, 16]`이어야 하지만, 버그가 있는 코드는 `[1, 2]`만 보고 `[4]`를 돌려줍니다. `n`이 입력 길이 이상이면 차이가 드러나지 않아 일부 테스트만 통과합니다.",
+  "public_tests": "#[test]\nfn n_larger_than_matches_returns_all() {\n    assert_eq!(first_squares(&[1, 2, 3, 4, 5, 6], 2, 10), vec![4, 16, 36]);\n}\n\n#[test]\nfn takes_first_two_matching() {\n    assert_eq!(first_squares(&[1, 2, 3, 4, 5, 6], 2, 2), vec![4, 16]);\n}\n",
+  "hidden_tests": "#[test]\nfn zero_n_gives_empty() {\n    assert!(first_squares(&[2, 4, 6], 2, 0).is_empty());\n}\n\n#[test]\nfn no_multiples_gives_empty() {\n    assert!(first_squares(&[1, 3, 5], 2, 3).is_empty());\n}\n\n#[test]\nfn negatives_are_handled() {\n    assert_eq!(first_squares(&[-4, 3, -6, 8], 2, 5), vec![16, 36, 64]);\n}\n\n#[test]\nfn limit_applies_after_filtering() {\n    assert_eq!(first_squares(&[1, 1, 1, 3, 6, 9, 12], 3, 2), vec![9, 36]);\n}\n\n#[test]\nfn stops_at_exact_n() {\n    assert_eq!(first_squares(&[5, 10, 15, 20], 5, 3), vec![25, 100, 225]);\n}\n"
+}

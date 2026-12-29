@@ -1,0 +1,21 @@
+{
+  "kind": "fix",
+  "title": "두 번째로 큰 값 찾기",
+  "description": "슬라이스에서 **서로 다른 값 기준으로 두 번째로 큰 값**을 돌려주는 제네릭 함수를 완성하세요.\n\n```rust\nfn second_largest<T: PartialOrd + Copy>(items: &[T]) -> Option<T>\n```\n\n- 가장 큰 값과 같은 값이 여러 개 있어도 그것들은 모두 \"가장 큰 값\" 하나로 취급합니다.\n- 서로 다른 값이 두 개 미만이면 `None`을 반환합니다.\n\n**예시**\n\n- `second_largest(&[1, 5, 3])` → `Some(3)`\n- `second_largest(&[5, 5, 3])` → `Some(3)` (5가 두 번 나와도 두 번째로 큰 값은 3)\n- `second_largest(&[4, 4])` → `None`\n\n에디터의 코드에는 버그가 하나 있어 일부 테스트가 실패합니다. 코드를 읽고 테스트를 참고해 원인을 찾아 고쳐 보세요.\n\n### 필요한 문법\n\n- `fn biggest<T: PartialOrd + Copy>(v: &[T]) -> Option<T>` : 트레이트 바운드가 있는 제네릭 함수\n- `for &x in v { ... }` : 슬라이스를 돌면서 참조를 풀어 값(`Copy`)을 바로 꺼냄\n- `let mut best: Option<T> = None;` : 제네릭 타입의 `Option` 변수\n- `match best { None => ..., Some(b) if x > b => ..., _ => ... }` : 가드(`if`)가 있는 match 팔\n- `opt.map_or(true, |s| x > s)` : `None`이면 `true`, `Some(s)`이면 클로저 결과를 반환",
+  "concepts": [
+    "제네릭 함수",
+    "트레이트 바운드",
+    "PartialOrd와 Copy",
+    "Option 반환"
+  ],
+  "hints": [
+    "최댓값이 여러 번 나오는 입력(예: `[5, 5, 3]`)을 손으로 따라가며 `first`와 `second`가 어떻게 변하는지 적어 보세요.",
+    "`match`의 각 팔 가운데 값이 `first`와 정확히 같을 때 어느 팔로 들어가는지 확인해 보세요.",
+    "같은 값을 비교하는 가드의 비교 연산자가 경계를 잘못 포함하고 있어, 최댓값과 같은 값이 두 번째 값으로 잡힙니다."
+  ],
+  "starter_code": "fn second_largest<T: PartialOrd + Copy>(items: &[T]) -> Option<T> {\n    let mut first: Option<T> = None;\n    let mut second: Option<T> = None;\n    for &x in items {\n        match first {\n            None => first = Some(x),\n            Some(f) if x > f => {\n                second = first;\n                first = Some(x);\n            }\n            Some(f) if x <= f => {\n                if second.map_or(true, |s| x > s) {\n                    second = Some(x);\n                }\n            }\n            _ => {}\n        }\n    }\n    second\n}\n",
+  "reference_solution": "fn second_largest<T: PartialOrd + Copy>(items: &[T]) -> Option<T> {\n    let mut first: Option<T> = None;\n    let mut second: Option<T> = None;\n    for &x in items {\n        match first {\n            None => first = Some(x),\n            Some(f) if x > f => {\n                second = first;\n                first = Some(x);\n            }\n            Some(f) if x < f => {\n                if second.map_or(true, |s| x > s) {\n                    second = Some(x);\n                }\n            }\n            _ => {}\n        }\n    }\n    second\n}\n",
+  "bug_summary": "버그는 `Some(f) if x <= f` 가드에 있습니다. 가장 큰 값과 **같은** 값(`x == f`)도 이 팔에 들어와서, `second`가 비어 있으면 최댓값과 같은 값이 두 번째 값으로 저장됩니다. 올바른 조건은 `x < f`이며, 같은 값은 마지막 `_` 팔에서 무시되어야 합니다.\n\n예: `[5, 5, 3]`은 `Some(3)`이어야 하지만 버그 코드는 `Some(5)`를 반환합니다. `[4, 4]`도 `None`이어야 하는데 `Some(4)`가 나옵니다.",
+  "public_tests": "#[test]\nfn basic_ascending() {\n    assert_eq!(second_largest(&[1, 2, 3]), Some(2));\n}\n\n#[test]\nfn single_element_is_none() {\n    assert_eq!(second_largest(&[7]), None);\n}\n\n#[test]\nfn duplicate_max_is_ignored() {\n    assert_eq!(second_largest(&[5, 5, 3]), Some(3));\n}\n",
+  "hidden_tests": "#[test]\nfn empty_slice_is_none() {\n    let v: Vec<i32> = Vec::new();\n    assert_eq!(second_largest(&v), None);\n}\n\n#[test]\nfn all_equal_is_none() {\n    assert_eq!(second_largest(&[4, 4]), None);\n    assert_eq!(second_largest(&[2, 2, 2, 2]), None);\n}\n\n#[test]\nfn unsorted_with_negatives() {\n    assert_eq!(second_largest(&[-3, -1, -7, -1]), Some(-3));\n}\n\n#[test]\nfn works_with_strs() {\n    assert_eq!(second_largest(&[\"pear\", \"apple\", \"pear\"]), Some(\"apple\"));\n}\n\n#[test]\nfn works_with_floats_and_descending() {\n    assert_eq!(second_largest(&[9.5, 9.5, 8.25, 1.0]), Some(8.25));\n    assert_eq!(second_largest(&[9, 8, 7]), Some(8));\n}\n"
+}

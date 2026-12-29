@@ -1,0 +1,21 @@
+{
+  "kind": "fix",
+  "title": "상자 포장 개수 세기",
+  "description": "물건을 상자에 담아 보내려고 합니다. 상자 한 개에는 물건을 최대 `capacity`개까지 담을 수 있습니다. 물건이 `items`개일 때, 필요한 상자의 최소 개수를 반환하는 함수 `boxes_needed(items, capacity)`를 완성하세요.\n\n- 가득 찬 상자와, 남은 물건을 담을 상자 하나(남은 물건이 있을 때만)를 합해서 계산합니다.\n- `items`는 0 이상의 정수, `capacity`는 1 이상의 정수입니다.\n\n**예시 1**\n\n```python\nboxes_needed(10, 4)   # 4개씩 2상자 + 남은 2개를 담을 1상자 -> 3\n```\n\n**예시 2**\n\n```python\nboxes_needed(12, 4)   # 4개씩 딱 3상자 -> 3\n```\n\n편집기에 있는 코드에는 버그가 하나 있어서 일부 테스트가 실패합니다. 코드를 읽고 테스트 결과를 살펴보며 원인을 찾아 고쳐 보세요.\n\n### 필요한 문법\n\n- 정수 나눗셈(몫): `days = 30 // 7`  → 나눗셈의 몫만 구함 (4)\n- 나머지: `left = 30 % 7`  → 나눗셈의 나머지를 구함 (2)\n- 변수에 값 저장: `total = apples + pears`  → 계산 결과를 변수에 담음\n- 비교 연산자: `is_big = size > 5`  → 크기 비교 결과(True/False). `>=`, `<`, `==` 등도 있음\n- 조건문: `if left > 0:` 아래 줄을 들여써서 조건이 참일 때만 실행\n- 값 반환: `return total`  → 함수의 결과를 돌려줌",
+  "concepts": [
+    "정수 나눗셈 //",
+    "나머지 %",
+    "비교 연산자",
+    "값 반환"
+  ],
+  "hints": [
+    "상자 개수가 틀리는 입력들을 비교해 보세요. 물건이 딱 나누어떨어지는 경우와 남는 경우 중 어느 쪽에서 실패하나요?",
+    "`if` 조건에 쓰인 `rest`가 어떤 값들을 가질 수 있는지 생각해 보세요. `rest`가 0일 때 조건은 참일까요, 거짓일까요?",
+    "비교 연산자의 경계가 잘못되어 있습니다. 남은 물건이 '하나라도 있을 때'만 상자를 추가해야 하는데, 지금 조건은 남은 물건이 없을 때도 참이 됩니다."
+  ],
+  "starter_code": "def boxes_needed(items, capacity):\n    full_boxes = items // capacity\n    rest = items % capacity\n    boxes = full_boxes\n    if rest >= 0:\n        boxes = boxes + 1\n    return boxes\n",
+  "reference_solution": "def boxes_needed(items, capacity):\n    full_boxes = items // capacity\n    rest = items % capacity\n    boxes = full_boxes\n    if rest > 0:\n        boxes = boxes + 1\n    return boxes\n",
+  "bug_summary": "버그는 `if rest >= 0:` 조건에 있습니다. 나머지 `rest`는 항상 0 이상이므로 이 조건은 언제나 참이 되어, 물건이 딱 나누어떨어질 때도 상자가 하나 더 추가됩니다. 남은 물건이 있을 때만 상자를 늘리려면 `rest > 0`이어야 합니다. 예를 들어 `boxes_needed(12, 4)`는 3이어야 하지만 4가 되고, `boxes_needed(0, 5)`는 0이어야 하지만 1이 됩니다.",
+  "public_tests": "import unittest\nfrom solution import boxes_needed\n\n\nclass PublicTests(unittest.TestCase):\n    def test_with_leftover(self):\n        self.assertEqual(boxes_needed(10, 4), 3)\n\n    def test_fits_in_one_box(self):\n        self.assertEqual(boxes_needed(7, 10), 1)\n\n    def test_exact_fit(self):\n        self.assertEqual(boxes_needed(20, 5), 4)\n",
+  "hidden_tests": "import unittest\nfrom solution import boxes_needed\n\n\nclass HiddenTests(unittest.TestCase):\n    def test_exact_multiple(self):\n        self.assertEqual(boxes_needed(12, 4), 3)\n\n    def test_zero_items_need_no_box(self):\n        self.assertEqual(boxes_needed(0, 5), 0)\n\n    def test_items_equal_capacity(self):\n        self.assertEqual(boxes_needed(7, 7), 1)\n\n    def test_capacity_one(self):\n        self.assertEqual(boxes_needed(9, 1), 9)\n\n    def test_one_over_full(self):\n        self.assertEqual(boxes_needed(13, 4), 4)\n"
+}

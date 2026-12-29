@@ -1,0 +1,19 @@
+{
+  "kind": "implement",
+  "title": "가장 긴 단어 빌려오기",
+  "description": "단어 목록에서 **가장 긴 단어**를 골라 돌려주는 함수를 작성하세요. 새 문자열을 만들지 않고, 원래 단어를 **빌린 채로** 반환해야 합니다.\n\n```rust\npub fn longest_word<'a>(words: &[&'a str]) -> Option<&'a str>\n```\n\n- 길이는 `str::len()`(바이트 수) 기준입니다.\n- 길이가 같은 단어가 여럿이면 **먼저 나온 단어**를 반환합니다.\n- 목록이 비어 있으면 `None`을 반환합니다.\n- 반환값은 `words` 슬라이스 자체가 아니라, 그 안에 든 `&str`이 가리키는 원본 데이터만큼 살아 있어야 합니다. 시그니처의 `'a`가 바로 그 뜻입니다.\n\n예시:\n- `[\"apple\", \"fig\", \"banana\"]` → `Some(\"banana\")`\n- `[\"ab\", \"cd\"]` → `Some(\"ab\")`\n\n### 필요한 문법\n- `fn pick<'a>(x: &'a str) -> &'a str` : 라이프타임 매개변수 `'a`를 선언하고 참조의 매개변수와 반환값에 붙입니다.\n- `fn first<'a>(items: &[&'a str]) -> Option<&'a str>` : 슬라이스 안에 든 참조에만 `'a`를 붙이는 형태입니다.\n- `for &item in items { }` : 슬라이스를 돌면서 `&` 패턴으로 `&str` 값을 바로 꺼냅니다.\n- `let mut best: Option<&'a str> = None;` : 빌린 값을 담는 변수의 타입에도 라이프타임을 쓸 수 있습니다.\n- `match cur { Some(c) if c.len() >= 3 => {}, _ => {} }` : `match`의 가드(`if`)로 조건을 추가합니다.\n- `s.len()` : 문자열의 바이트 길이를 돌려줍니다.",
+  "concepts": [
+    "라이프타임 표기",
+    "참조를 반환하는 함수",
+    "슬라이스 속 참조"
+  ],
+  "hints": [
+    "반환 타입이 참조이므로 컴파일러는 그 참조가 어디서 빌린 것인지 알아야 합니다. 시그니처의 `'a`는 반환값이 `words` 안의 `&str`과 같은 원본에서 왔다는 뜻입니다.",
+    "지금까지 가장 긴 단어를 `Option<&'a str>` 변수에 담아 두고, 슬라이스를 한 번 돌면서 갱신하세요. 처음에는 `None`입니다.",
+    "각 단어 `w`에 대해 현재 best가 있고 그 길이가 `w.len()` 이상이면 그대로 두고(동점이면 먼저 나온 쪽 유지), 아니면 `best = Some(w)`로 바꿉니다. 마지막에 `best`를 반환하세요."
+  ],
+  "starter_code": "pub fn longest_word<'a>(words: &[&'a str]) -> Option<&'a str> {\n    todo!()\n}\n",
+  "reference_solution": "pub fn longest_word<'a>(words: &[&'a str]) -> Option<&'a str> {\n    let mut best: Option<&'a str> = None;\n    for &w in words {\n        match best {\n            Some(b) if b.len() >= w.len() => {}\n            _ => best = Some(w),\n        }\n    }\n    best\n}\n",
+  "public_tests": "#[test]\nfn picks_longest() {\n    let words = [\"apple\", \"fig\", \"banana\"];\n    assert_eq!(longest_word(&words), Some(\"banana\"));\n}\n\n#[test]\nfn tie_returns_first() {\n    let words = [\"ab\", \"cd\"];\n    assert_eq!(longest_word(&words), Some(\"ab\"));\n}\n",
+  "hidden_tests": "#[test]\nfn empty_list_is_none() {\n    let words: [&str; 0] = [];\n    assert_eq!(longest_word(&words), None);\n}\n\n#[test]\nfn single_word() {\n    let words = [\"solo\"];\n    assert_eq!(longest_word(&words), Some(\"solo\"));\n}\n\n#[test]\nfn longest_at_start_and_ties_later() {\n    let words = [\"rust\", \"go\", \"zig!\", \"c\"];\n    assert_eq!(longest_word(&words), Some(\"rust\"));\n}\n\n#[test]\nfn result_outlives_the_list() {\n    let text = String::from(\"hello world\");\n    let result;\n    {\n        let list = vec![&text[..5], &text[6..]];\n        result = longest_word(&list);\n    }\n    assert_eq!(result, Some(\"hello\"));\n}\n"
+}

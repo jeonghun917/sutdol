@@ -1,0 +1,20 @@
+{
+  "kind": "implement",
+  "title": "문자열 소유권 넘기고 돌려받기",
+  "description": "문자열의 소유권을 받아서, 끝에 느낌표를 붙인 뒤 다시 돌려주는 함수를 작성하세요.\n\n```rust\nfn add_exclaim(s: String) -> String\n```\n\n- 매개변수 `s`는 `String`의 소유권을 가져옵니다.\n- `s` 뒤에 `\"!\"`를 붙인 `String`을 반환하세요.\n\n예시:\n- `add_exclaim(String::from(\"hello\"))` → `\"hello!\"`\n- `add_exclaim(String::from(\"\"))` → `\"!\"`\n\n### 필요한 문법\n\n- `let mut t = String::from(\"abc\");` : 값을 바꾸려면 `mut`로 선언한다.\n- `t.push_str(\"xyz\");` : `String` 뒤에 문자열 조각을 덧붙인다.\n- `fn wrap(x: String) -> String { x }` : 소유권을 받아서 그대로 반환할 수 있다.\n- `fn shout(mut x: String) -> String { x.push('?'); x }` : 매개변수도 `mut`로 받아 수정한 뒤 돌려줄 수 있다.",
+  "concepts": [
+    "소유권 이동",
+    "값 반환",
+    "String",
+    "clone"
+  ],
+  "hints": [
+    "받은 String은 이 함수가 소유하고 있으니, 수정하려면 매개변수를 mut로 받을 수 있어요.",
+    "String 뒤에 문자열을 붙이는 메서드는 push_str 입니다.",
+    "s에 \"!\"를 덧붙인 다음, 세미콜론 없이 s를 마지막 줄에 두어 소유권을 호출한 쪽으로 돌려주세요."
+  ],
+  "starter_code": "fn add_exclaim(s: String) -> String {\n    todo!()\n}\n",
+  "reference_solution": "fn add_exclaim(mut s: String) -> String {\n    s.push_str(\"!\");\n    s\n}\n",
+  "public_tests": "#[test]\nfn adds_to_hello() {\n    assert_eq!(add_exclaim(String::from(\"hello\")), \"hello!\");\n}\n\n#[test]\nfn adds_to_empty() {\n    assert_eq!(add_exclaim(String::from(\"\")), \"!\");\n}\n",
+  "hidden_tests": "#[test]\nfn already_has_exclaim() {\n    assert_eq!(add_exclaim(String::from(\"wow!\")), \"wow!!\");\n}\n\n#[test]\nfn with_spaces() {\n    assert_eq!(add_exclaim(String::from(\"good job\")), \"good job!\");\n}\n\n#[test]\nfn korean_text() {\n    assert_eq!(add_exclaim(String::from(\"안녕\")), \"안녕!\");\n}\n\n#[test]\nfn chained_calls() {\n    let s = add_exclaim(add_exclaim(String::from(\"a\")));\n    assert_eq!(s, \"a!!\");\n}\n"
+}

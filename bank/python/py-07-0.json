@@ -1,0 +1,19 @@
+{
+  "kind": "implement",
+  "title": "인사말 만들기: 기본값 인자",
+  "description": "사람 이름과 인사말, 끝 문장부호를 받아 인사 문자열을 만드는 함수를 작성하세요.\n\n`make_greeting(name, greeting=\"안녕하세요\", punct=\"!\")`\n\n- 결과는 `\"{greeting}, {name}{punct}\"` 형태의 문자열입니다.\n- `greeting`과 `punct`는 생략할 수 있어야 하며, 생략하면 위의 기본값을 사용합니다.\n- 키워드 인자로 `punct`만 바꿔서 호출할 수도 있어야 합니다.\n\n예시:\n- `make_greeting(\"민수\")` → `\"안녕하세요, 민수!\"`\n- `make_greeting(\"지아\", \"반가워요\", punct=\"?\")` → `\"반가워요, 지아?\"`\n\n### 필요한 문법\n- `def area(w, h=1, unit=\"cm\"):` — 매개변수에 기본값을 지정해 생략 가능하게 함\n- `area(3, unit=\"m\")` — 키워드 인자로 원하는 매개변수만 지정해 호출\n- `f\"{a}-{b}\"` — f-string으로 값을 문자열에 끼워 넣음",
+  "concepts": [
+    "기본값 인자",
+    "키워드 인자",
+    "문자열 포맷"
+  ],
+  "hints": [
+    "함수 정의의 매개변수 목록에서 `greeting`과 `punct`에 이미 기본값이 적혀 있으니, 몸체만 채우면 됩니다.",
+    "세 값을 쉼표와 공백, 그리고 문장부호 순서로 이어 붙인 하나의 문자열을 만들어야 합니다.",
+    "f-string `f\"{greeting}, {name}{punct}\"`처럼 세 변수를 한 문자열에 끼워 넣어 return 하세요."
+  ],
+  "starter_code": "def make_greeting(name, greeting=\"안녕하세요\", punct=\"!\"):\n    \"\"\"'{greeting}, {name}{punct}' 형태의 문자열을 반환한다.\n\n    greeting과 punct는 생략하면 기본값을 사용한다.\n    \"\"\"\n    pass\n",
+  "reference_solution": "def make_greeting(name, greeting=\"안녕하세요\", punct=\"!\"):\n    \"\"\"'{greeting}, {name}{punct}' 형태의 문자열을 반환한다.\n\n    greeting과 punct는 생략하면 기본값을 사용한다.\n    \"\"\"\n    return f\"{greeting}, {name}{punct}\"\n",
+  "public_tests": "import unittest\nfrom solution import make_greeting\n\n\nclass TestPublic(unittest.TestCase):\n    def test_defaults(self):\n        self.assertEqual(make_greeting(\"민수\"), \"안녕하세요, 민수!\")\n\n    def test_greeting_and_keyword_punct(self):\n        self.assertEqual(make_greeting(\"지아\", \"반가워요\", punct=\"?\"), \"반가워요, 지아?\")\n",
+  "hidden_tests": "import unittest\nfrom solution import make_greeting\n\n\nclass TestHidden(unittest.TestCase):\n    def test_only_punct_keyword(self):\n        self.assertEqual(make_greeting(\"철수\", punct=\".\"), \"안녕하세요, 철수.\")\n\n    def test_only_greeting_keyword(self):\n        self.assertEqual(make_greeting(\"영희\", greeting=\"Hello\"), \"Hello, 영희!\")\n\n    def test_empty_punct(self):\n        self.assertEqual(make_greeting(\"하나\", \"hi\", \"\"), \"hi, 하나\")\n\n    def test_keywords_in_any_order(self):\n        self.assertEqual(make_greeting(punct=\"~\", name=\"둘\", greeting=\"좋은 아침\"), \"좋은 아침, 둘~\")\n"
+}

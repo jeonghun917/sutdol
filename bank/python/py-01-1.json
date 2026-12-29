@@ -1,0 +1,20 @@
+{
+  "kind": "implement",
+  "title": "세 과목 평균 구하기",
+  "description": "세 과목의 점수 `a`, `b`, `c`(정수)를 받아 평균을 반환하는 함수를 작성하세요.\n\n```python\ndef average3(a, b, c):\n```\n\n- 평균은 세 점수의 합을 3으로 나눈 값입니다.\n- 소수점 이하도 버리지 말고 그대로 반환해야 합니다.\n- 점수는 0 이상이 아닐 수도 있습니다(음수도 가능).\n\n예시:\n- `average3(80, 90, 100)` → `90.0`\n- `average3(1, 2, 2)` → `1.6666...` (5 / 3)\n\n### 필요한 문법\n- `total = x + y + z` : 여러 값을 더해 변수에 저장\n- `half = total / 2` : `/` 는 나누어떨어지지 않아도 소수까지 계산하는 실수 나눗셈\n- `(p + q) / 2` : 괄호로 계산 순서를 정함\n- `return result` : 함수가 계산한 값을 돌려줌",
+  "concepts": [
+    "변수",
+    "덧셈과 나눗셈",
+    "실수 나눗셈 /",
+    "값 반환"
+  ],
+  "hints": [
+    "합계를 먼저 변수에 저장해 보세요. 그다음 그 변수를 3으로 나누면 됩니다.",
+    "`//` 는 소수 부분을 버립니다. 소수까지 필요하므로 어떤 나눗셈 연산자를 써야 할지 생각해 보세요.",
+    "`a + b + c` 를 구한 뒤 `/ 3` 으로 나눈 값을 `return` 하세요."
+  ],
+  "starter_code": "def average3(a, b, c):\n    \"\"\"세 정수 a, b, c의 평균을 실수로 반환한다.\"\"\"\n    raise NotImplementedError\n",
+  "reference_solution": "def average3(a, b, c):\n    \"\"\"세 정수 a, b, c의 평균을 실수로 반환한다.\"\"\"\n    total = a + b + c\n    return total / 3\n",
+  "public_tests": "import unittest\nfrom solution import average3\n\n\nclass TestPublic(unittest.TestCase):\n    def test_whole_average(self):\n        self.assertAlmostEqual(average3(80, 90, 100), 90.0)\n\n    def test_fractional_average(self):\n        self.assertAlmostEqual(average3(1, 2, 2), 5 / 3)\n\n\nif __name__ == '__main__':\n    unittest.main()\n",
+  "hidden_tests": "import unittest\nfrom solution import average3\n\n\nclass TestHidden(unittest.TestCase):\n    def test_all_zero(self):\n        self.assertAlmostEqual(average3(0, 0, 0), 0.0)\n\n    def test_all_same(self):\n        self.assertAlmostEqual(average3(7, 7, 7), 7.0)\n\n    def test_negative_values(self):\n        self.assertAlmostEqual(average3(-3, -6, 0), -3.0)\n\n    def test_does_not_truncate(self):\n        self.assertAlmostEqual(average3(1, 1, 2), 4 / 3)\n        self.assertNotEqual(average3(1, 1, 2), 1)\n\n\nif __name__ == '__main__':\n    unittest.main()\n"
+}

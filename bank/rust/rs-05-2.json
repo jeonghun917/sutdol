@@ -1,0 +1,21 @@
+{
+  "kind": "fix",
+  "title": "긴 문자열 줄이기",
+  "description": "문자열을 최대 글자 수로 줄이는 함수 `shorten`을 완성하는 문제입니다.\n\n```rust\npub fn shorten(s: &str, max: usize) -> String\n```\n\n- `s`의 글자 수가 `max` 이하이면 `s`를 그대로 `String`으로 돌려줍니다.\n- 글자 수가 `max`보다 크면 앞에서부터 `max`글자만 남기고 뒤에 `\"...\"`을 붙입니다.\n- 여기서 \"글자\"는 바이트가 아니라 문자(char) 단위입니다. 한글도 한 글자로 셉니다.\n\n예시:\n\n- `shorten(\"hello world\", 5)` → `\"hello...\"`\n- `shorten(\"안녕하세요\", 5)` → `\"안녕하세요\"`\n\n지금 에디터에 있는 코드에는 버그가 하나 있어서 일부 테스트가 실패합니다. 코드와 테스트를 읽고 원인을 찾아 고쳐 보세요.\n\n### 필요한 문법\n\n- `let n = word.chars().count();` : 바이트 수가 아니라 문자 개수를 셉니다.\n- `let n = word.len();` : 문자열의 바이트 길이를 돌려줍니다. 한글은 한 글자가 3바이트입니다.\n- `for c in word.chars().take(3) { }` : 앞에서부터 3개의 문자만 순회합니다.\n- `let mut out = String::new();` : 비어 있는 String을 만듭니다.\n- `out.push('x');` : 문자 하나를 String 뒤에 붙입니다.\n- `out.push_str(\"abc\");` : &str을 String 뒤에 붙입니다.\n- `let owned = word.to_string();` : &str을 새 String으로 만듭니다.",
+  "concepts": [
+    "chars().count()와 len()의 차이",
+    "UTF-8 문자와 바이트",
+    "String 만들기(push, push_str)",
+    "&str에서 String 만들기"
+  ],
+  "hints": [
+    "함수의 맨 처음 `if` 조건을 자세히 보세요. 글자 수를 세는 부분이 정말 글자 수를 세고 있나요?",
+    "영문 테스트는 통과하고 한글 테스트만 실패하는 이유를 생각해 보세요. `\"안녕하세요\".len()`이 얼마인지 따져 보세요.",
+    "`len()`은 바이트 길이를 돌려줍니다. 한글은 한 글자가 3바이트이므로, 글자 수를 세는 다른 방법으로 바꿔야 합니다."
+  ],
+  "starter_code": "pub fn shorten(s: &str, max: usize) -> String {\n    if s.len() <= max {\n        return s.to_string();\n    }\n    let mut result = String::new();\n    for c in s.chars().take(max) {\n        result.push(c);\n    }\n    result.push_str(\"...\");\n    result\n}\n",
+  "reference_solution": "pub fn shorten(s: &str, max: usize) -> String {\n    if s.chars().count() <= max {\n        return s.to_string();\n    }\n    let mut result = String::new();\n    for c in s.chars().take(max) {\n        result.push(c);\n    }\n    result.push_str(\"...\");\n    result\n}\n",
+  "bug_summary": "**위치:** 첫 번째 `if` 조건 `s.len() <= max`.\n\n**원인:** `len()`은 글자 수가 아니라 UTF-8 바이트 수를 돌려줍니다. 영문은 한 글자가 1바이트라 우연히 맞지만, 한글은 한 글자가 3바이트라서 실제로는 `max` 이하인 문자열도 \"너무 길다\"고 판단해 불필요하게 `...`이 붙습니다. `s.chars().count()`로 문자 개수를 세야 합니다.\n\n**예:** `shorten(\"안녕하세요\", 5)`는 `\"안녕하세요\"`여야 하지만, 바이트 수 15가 5보다 크므로 `\"안녕하세요...\"`가 반환됩니다.",
+  "public_tests": "#[test]\nfn short_ascii_is_unchanged() {\n    assert_eq!(shorten(\"hello\", 10), \"hello\");\n}\n\n#[test]\nfn long_ascii_is_cut() {\n    assert_eq!(shorten(\"hello world\", 5), \"hello...\");\n}\n\n#[test]\nfn korean_text_is_cut_by_chars() {\n    assert_eq!(shorten(\"안녕하세요 세계\", 5), \"안녕하세요...\");\n}\n",
+  "hidden_tests": "#[test]\nfn korean_text_within_limit_is_unchanged() {\n    assert_eq!(shorten(\"안녕하세요\", 5), \"안녕하세요\");\n}\n\n#[test]\nfn korean_text_shorter_than_limit() {\n    assert_eq!(shorten(\"가나다\", 3), \"가나다\");\n}\n\n#[test]\nfn exact_length_ascii_is_unchanged() {\n    assert_eq!(shorten(\"abc\", 3), \"abc\");\n}\n\n#[test]\nfn empty_string_stays_empty() {\n    assert_eq!(shorten(\"\", 0), \"\");\n}\n\n#[test]\nfn zero_max_gives_only_dots() {\n    assert_eq!(shorten(\"abc\", 0), \"...\");\n}\n"
+}

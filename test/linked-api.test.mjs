@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { setup } from './helpers.mjs';
+import { pyGood, HIDDEN_MARK, REF_MARK } from './fixtures/problems.mjs';
+import { createStore } from '../server/store.mjs';
+
+test('linked practice persists notes, validates sources and generates through the real gate', async t => {
+  const {api, job, script, calls, app, dataDir, close} = await setup();
+  t.after(close);
+  const p = { ...JSON.parse(pyGood), id:'prob01', createdAt:new Date().toISOString(),
+    kind:'implement', language:'python', difficulty:'easy', size:'short', attempts:[], chat:[], hintsShown:0 };
+  await app.store.create(p);
+  const selection = {source:'review', text:'  boundary-case\n'};
+  const origin = {problemId:p.id, selection};
+  const path = '/api/notes';
+  const body = 'practice-boundary [[problem:prob01|one]] `[[problem:prob01|code]]`';
+  const note = (await api('POST',path,{body,origin})).body;
+  assert.equal(note.revision,1);
+  assert.deepEqual((await createStore(dataDir).getNote(note.id)).origin.selection,selection);
+  const url = path + '/' + note.id;
+  const updates = await Promise.all([1,2].map(() => api('PUT',url,{title:'Note',body,revision:1})));
+  assert.deepEqual(updates.map(r=>r.status).sort(),[200,409]);
+  assert.equal((await api('DELETE',url,{revision:1})).status,409);
+  assert.equal((await api('POST',path,{body:'x'.repeat(20001)})).status,413);
+  assert.equal((await api('POST',path,{body,origin:{...origin,selection:{...selection,source:'reference'}}})).status,400);
+  const ref = {type:'problem',id:p.id};
+  const fromNote = {type:'note',id:note.id,revision:2};
+  const generate = derivation => api('POST','/api/problems',{provider:'agy',language:'python',
+    kind:'implement',difficulty:'easy',size:'short',note:'focus-zero',derivation});
+  assert.equal((await generate({sources:[ref,ref]})).status,400);
+  assert.equal((await generate({sources:[{...fromNote,revision:1}]})).status,409);
+  await script(pyGood);
+  const first = await job(await generate({sources:[ref],selection}));
+  assert.equal(first.status,'done',first.error);
+  assert.deepEqual(first.result.derivation.selection,selection);
+  const second = await job(await generate({sources:[fromNote]}));
+  assert.equal(second.status,'done',second.error);
+  const combined = await job(await generate({sources:[ref,{type:'problem',id:first.result.id}]}));
+  assert.equal(combined.result.derivation.mode,'combine');
+  const prompts = JSON.stringify(await calls());
+  for (const s of ['boundary-case','practice-boundary','focus-zero']) assert.ok(prompts.includes(s));
+  for (const s of [HIDDEN_MARK,REF_MARK]) assert.ok(!prompts.includes(s));
+  const graph = (await api('GET','/api/graph')).body;
+  assert.deepEqual(graph.edges.map(e=>e.relation).sort(),['derived','derived','derived','derived','link','quote']);
+  await api('DELETE','/api/problems/'+p.id);
+  assert.equal((await api('GET',url)).body.origin.missing,true);
+  assert.equal((await api('GET','/api/problems/'+first.result.id)).body.derivation.sources[0].missing,true);
+  assert.equal((await api('DELETE',url,{revision:2})).status,200);
+  assert.equal((await api('GET',path)).body.notes.length,0);
+});

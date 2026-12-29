@@ -1,0 +1,21 @@
+{
+  "kind": "fix",
+  "title": "점수로 학점 매기기",
+  "description": "점수(정수)를 받아 학점을 문자열로 돌려주는 함수 `get_grade(score)`를 완성하는 문제입니다.\n\n규칙은 다음과 같습니다.\n\n- 점수가 0보다 작거나 100보다 크면 `\"잘못된 점수\"`를 돌려줍니다.\n- 90점 이상이면 `\"A\"`\n- 80점 이상 90점 미만이면 `\"B\"`\n- 70점 이상 80점 미만이면 `\"C\"`\n- 60점 이상 70점 미만이면 `\"D\"`\n- 그 외(60점 미만)는 `\"F\"`\n\n**예시**\n\n```python\nget_grade(85)   # \"B\"\nget_grade(120)  # \"잘못된 점수\"\n```\n\n에디터에 있는 코드에는 버그가 있어서 일부 테스트가 실패합니다. 코드와 실패한 테스트를 읽고 버그를 찾아 고쳐 보세요.\n\n### 필요한 문법\n\n- `if x > 5:` / `elif x > 2:` / `else:` : 위에서부터 차례로 조건을 검사하고, 처음 참인 갈래만 실행합니다.\n- `x >= 10`, `x > 10`, `x <= 10`, `x < 10` : 비교 연산자. `>=`는 같은 값도 포함하고 `>`는 포함하지 않습니다.\n- `if n < 0 or n > 50:` : `or`는 둘 중 하나라도 참이면 참입니다.\n- `return \"hi\"` : 값을 돌려주며 함수를 바로 끝냅니다(조건 안에서 쓰면 일찍 빠져나옵니다).",
+  "concepts": [
+    "if/elif/else",
+    "비교 연산자의 경계값",
+    "or 연산",
+    "early return"
+  ],
+  "hints": [
+    "D 학점 부분을 보세요. 점수가 딱 경계에 있을 때(예: 60점) 어떤 결과가 나오는지 확인해 보세요.",
+    "`get_grade(60)`, `get_grade(59)`, `get_grade(61)`을 직접 호출해서 결과를 비교해 보세요. 다른 경계(70, 80, 90)와 비교하면 무엇이 다른가요?",
+    "비교 연산자가 경계값을 포함해야 하는데 포함하지 않는 곳이 있습니다. `>`와 `>=`의 차이를 생각해 보세요."
+  ],
+  "starter_code": "def get_grade(score):\n    if score < 0 or score > 100:\n        return \"잘못된 점수\"\n\n    if score >= 90:\n        return \"A\"\n    elif score >= 80:\n        return \"B\"\n    elif score >= 70:\n        return \"C\"\n    elif score > 60:\n        return \"D\"\n    else:\n        return \"F\"\n",
+  "reference_solution": "def get_grade(score):\n    if score < 0 or score > 100:\n        return \"잘못된 점수\"\n\n    if score >= 90:\n        return \"A\"\n    elif score >= 80:\n        return \"B\"\n    elif score >= 70:\n        return \"C\"\n    elif score >= 60:\n        return \"D\"\n    else:\n        return \"F\"\n",
+  "bug_summary": "**위치:** `elif score > 60:` 줄.\n\n**원인:** D 학점은 60점 *이상*이어야 하는데 `>`를 써서 정확히 60점이 빠졌고, 60점이 `else`로 넘어가 `\"F\"`가 됩니다. 경계값에서 `>`와 `>=`를 혼동한 전형적인 버그입니다.\n\n**드러나는 입력:** `get_grade(60)`은 `\"D\"`여야 하지만 `\"F\"`를 돌려줍니다. 61점 등 경계가 아닌 값은 정상이라 놓치기 쉽습니다.\n\n**수정:** `elif score >= 60:`",
+  "public_tests": "import unittest\nfrom solution import get_grade\n\n\nclass TestPublic(unittest.TestCase):\n    def test_a_grade(self):\n        self.assertEqual(get_grade(95), \"A\")\n\n    def test_b_grade(self):\n        self.assertEqual(get_grade(85), \"B\")\n\n    def test_low_score_is_f(self):\n        self.assertEqual(get_grade(30), \"F\")\n",
+  "hidden_tests": "import unittest\nfrom solution import get_grade\n\n\nclass TestHidden(unittest.TestCase):\n    def test_exactly_60_is_d(self):\n        self.assertEqual(get_grade(60), \"D\")\n\n    def test_just_below_60_is_f(self):\n        self.assertEqual(get_grade(59), \"F\")\n\n    def test_other_boundaries(self):\n        self.assertEqual(get_grade(90), \"A\")\n        self.assertEqual(get_grade(80), \"B\")\n        self.assertEqual(get_grade(70), \"C\")\n\n    def test_zero_and_hundred_are_valid(self):\n        self.assertEqual(get_grade(0), \"F\")\n        self.assertEqual(get_grade(100), \"A\")\n\n    def test_out_of_range(self):\n        self.assertEqual(get_grade(-1), \"잘못된 점수\")\n        self.assertEqual(get_grade(101), \"잘못된 점수\")\n"
+}

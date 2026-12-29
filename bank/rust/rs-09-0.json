@@ -1,0 +1,19 @@
+{
+  "kind": "implement",
+  "title": "단어 빈도 세기",
+  "description": "문자열 슬라이스의 목록이 주어질 때, 각 단어가 몇 번 나왔는지 세어 `HashMap<String, usize>`로 반환하는 함수를 작성하세요.\n\n```rust\nfn count_words(words: &[&str]) -> HashMap<String, usize>\n```\n\n- 대소문자는 구분합니다 (`\"A\"`와 `\"a\"`는 다른 단어).\n- 빈 목록이면 빈 맵을 반환합니다.\n\n예시:\n- `[\"apple\", \"banana\", \"apple\"]` → `{\"apple\": 2, \"banana\": 1}`\n- `[\"x\", \"x\", \"x\"]` → `{\"x\": 3}`\n\n### 필요한 문법\n- `let mut m: HashMap<String, usize> = HashMap::new();` : 빈 HashMap 만들기 (`use std::collections::HashMap;` 필요)\n- `for w in list.iter() { ... }` : 슬라이스를 빌려서 순회하기 (`w`는 `&&str`)\n- `w.to_string()` : `&str`을 소유한 `String`으로 바꾸기\n- `*scores.entry(key).or_insert(0) += 1;` : 키가 없으면 0을 넣고, 값에 대한 가변 참조를 받아 1 증가시키기",
+  "concepts": [
+    "HashMap",
+    "entry API",
+    "Vec 순회"
+  ],
+  "hints": [
+    "각 단어를 하나씩 꺼내면서, 그 단어의 카운트를 맵에서 올려 주면 됩니다.",
+    "맵에 키가 아직 없을 수도 있다는 점은 `entry(...).or_insert(0)`가 처리해 줍니다.",
+    "빈 HashMap을 만들고, 슬라이스를 순회하며 `*map.entry(word.to_string()).or_insert(0) += 1;`와 같은 형태로 증가시킨 뒤 맵을 반환하세요."
+  ],
+  "starter_code": "use std::collections::HashMap;\n\nfn count_words(words: &[&str]) -> HashMap<String, usize> {\n    todo!()\n}\n",
+  "reference_solution": "use std::collections::HashMap;\n\nfn count_words(words: &[&str]) -> HashMap<String, usize> {\n    let mut counts = HashMap::new();\n    for w in words.iter() {\n        *counts.entry(w.to_string()).or_insert(0) += 1;\n    }\n    counts\n}\n",
+  "public_tests": "#[test]\nfn counts_repeated_words() {\n    let m = count_words(&[\"apple\", \"banana\", \"apple\"]);\n    assert_eq!(m.len(), 2);\n    assert_eq!(m[\"apple\"], 2);\n    assert_eq!(m[\"banana\"], 1);\n}\n\n#[test]\nfn counts_single_word_repeated() {\n    let m = count_words(&[\"x\", \"x\", \"x\"]);\n    assert_eq!(m.len(), 1);\n    assert_eq!(m[\"x\"], 3);\n}\n",
+  "hidden_tests": "#[test]\nfn empty_input_gives_empty_map() {\n    let m = count_words(&[]);\n    assert!(m.is_empty());\n}\n\n#[test]\nfn single_element() {\n    let m = count_words(&[\"hello\"]);\n    assert_eq!(m.len(), 1);\n    assert_eq!(m[\"hello\"], 1);\n}\n\n#[test]\nfn case_sensitive() {\n    let m = count_words(&[\"A\", \"a\", \"A\"]);\n    assert_eq!(m.len(), 2);\n    assert_eq!(m[\"A\"], 2);\n    assert_eq!(m[\"a\"], 1);\n}\n\n#[test]\nfn all_distinct_words() {\n    let m = count_words(&[\"a\", \"b\", \"c\", \"d\"]);\n    assert_eq!(m.len(), 4);\n    assert!(m.values().all(|&c| c == 1));\n}\n"
+}

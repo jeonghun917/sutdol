@@ -1,0 +1,21 @@
+{
+  "kind": "fix",
+  "title": "두 번 이상 나온 단어 찾기",
+  "description": "단어 리스트 `words`를 받아, **2번 이상 등장한 단어**만 모아 **사전순으로 정렬한 리스트**로 돌려주는 함수 `find_duplicates(words)`를 완성하세요.\n\n- 같은 단어가 여러 번 나와도 결과에는 한 번만 들어갑니다.\n- 중복된 단어가 없으면 빈 리스트 `[]`를 돌려줍니다.\n\n**예시 1**\n```python\nfind_duplicates([\"apple\", \"banana\", \"apple\", \"cherry\", \"banana\", \"apple\"])\n# [\"apple\", \"banana\"]\n```\n\n**예시 2**\n```python\nfind_duplicates([\"a\", \"b\", \"c\"])\n# []\n```\n\n에디터의 코드에는 버그가 하나 있어서 일부 테스트가 실패합니다. 코드를 읽고 테스트 결과를 보며 원인을 찾아 고쳐 보세요.\n\n### 필요한 문법\n- `ages = {}` : 빈 딕셔너리를 만든다.\n- `ages[name] = ages.get(name, 0) + 1` : 키가 없으면 0으로 보고 1을 더해 저장한다 (개수 세기).\n- `for name, age in ages.items():` : 딕셔너리의 키와 값을 함께 반복한다.\n- `found.append(name)` : 리스트 끝에 값을 추가한다.\n- `sorted(found)` : 원본은 두고, 정렬된 새 리스트를 돌려준다.",
+  "concepts": [
+    "딕셔너리로 개수 세기",
+    "get으로 기본값 사용",
+    "items() 반복",
+    "조건 경계"
+  ],
+  "hints": [
+    "결과 리스트에 단어를 넣을지 결정하는 `if` 조건을 자세히 읽어 보세요.",
+    "단어가 정확히 두 번만 나오는 리스트, 예를 들어 `[\"x\", \"y\", \"x\"]`를 넣고 손으로 따라가 보세요. 결과가 어떻게 되나요?",
+    "개수를 세는 부분은 맞습니다. 비교 연산자의 경계 때문에 '2번 이상'이라는 조건과 어긋나는 값이 하나 있습니다."
+  ],
+  "starter_code": "def find_duplicates(words):\n    counts = {}\n    for word in words:\n        counts[word] = counts.get(word, 0) + 1\n\n    result = []\n    for word, n in counts.items():\n        if n > 2:\n            result.append(word)\n    return sorted(result)\n",
+  "reference_solution": "def find_duplicates(words):\n    counts = {}\n    for word in words:\n        counts[word] = counts.get(word, 0) + 1\n\n    result = []\n    for word, n in counts.items():\n        if n >= 2:\n            result.append(word)\n    return sorted(result)\n",
+  "bug_summary": "**위치:** `if n > 2:` 조건.\n\n**원인:** 문제는 \"2번 이상\" 등장한 단어를 찾는 것인데 `n > 2`는 3번 이상일 때만 참이 됩니다. 정확히 두 번 나온 단어가 빠집니다. `n >= 2`로 고쳐야 합니다.\n\n**드러나는 입력:** `[\"x\", \"y\", \"x\"]` → 기대값은 `[\"x\"]`인데 버그 코드는 `[]`를 돌려줍니다.",
+  "public_tests": "import unittest\nfrom solution import find_duplicates\n\n\nclass TestPublic(unittest.TestCase):\n    def test_no_duplicates(self):\n        self.assertEqual(find_duplicates([\"a\", \"b\", \"c\"]), [])\n\n    def test_word_three_times(self):\n        self.assertEqual(find_duplicates([\"x\", \"x\", \"x\", \"y\"]), [\"x\"])\n\n    def test_example(self):\n        words = [\"apple\", \"banana\", \"apple\", \"cherry\", \"banana\", \"apple\"]\n        self.assertEqual(find_duplicates(words), [\"apple\", \"banana\"])\n",
+  "hidden_tests": "import unittest\nfrom solution import find_duplicates\n\n\nclass TestHidden(unittest.TestCase):\n    def test_empty_list(self):\n        self.assertEqual(find_duplicates([]), [])\n\n    def test_exactly_twice(self):\n        self.assertEqual(find_duplicates([\"x\", \"y\", \"x\"]), [\"x\"])\n\n    def test_result_sorted_and_unique(self):\n        words = [\"pear\", \"fig\", \"pear\", \"fig\", \"pear\", \"kiwi\"]\n        self.assertEqual(find_duplicates(words), [\"fig\", \"pear\"])\n\n    def test_all_same_word_twice(self):\n        self.assertEqual(find_duplicates([\"a\", \"a\"]), [\"a\"])\n\n    def test_single_element(self):\n        self.assertEqual(find_duplicates([\"solo\"]), [])\n"
+}

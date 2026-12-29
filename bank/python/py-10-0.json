@@ -1,0 +1,20 @@
+{
+  "kind": "implement",
+  "title": "점수를 기록하는 Scoreboard 클래스",
+  "description": "`Scoreboard` 클래스를 구현하세요. 한 선수의 점수를 기록합니다.\n\n- `Scoreboard(name)` : 이름을 받아 점수 0으로 시작합니다.\n- `add(points)` : 점수를 `points`만큼 더하고, 더한 뒤의 총점을 반환합니다.\n- `__repr__` : `Scoreboard('이름', 총점)` 형태의 문자열을 반환합니다.\n- 속성 이름은 `name`, `score`로 하세요.\n- 서로 다른 `Scoreboard` 객체의 점수는 독립적이어야 합니다.\n\n예시 1:\n```python\ns = Scoreboard(\"민수\")\ns.add(5)      # → 5\ns.add(3)      # → 8\n```\n\n예시 2:\n```python\nrepr(Scoreboard(\"지아\"))   # → \"Scoreboard('지아', 0)\"\n```\n\n### 필요한 문법\n- `class Dog:` — 클래스 정의\n- `def __init__(self, title): self.title = title` — 생성 시 인스턴스 속성 저장\n- `self.count += 1` — 인스턴스 속성 값 갱신\n- `def __repr__(self): return f\"Box({self.size!r})\"` — 객체를 문자열로 표현 (`!r`은 따옴표 포함 repr)\n- `return self.count` — 메서드에서 속성 값 반환",
+  "concepts": [
+    "클래스 정의",
+    "__init__",
+    "인스턴스 속성",
+    "__repr__"
+  ],
+  "hints": [
+    "__init__에서 self.name과 self.score에 값을 저장해 보세요. 속성은 self.을 붙여 만듭니다.",
+    "add에서는 self.score를 바꾼 뒤, 바뀐 값을 return 해야 합니다.",
+    "__repr__은 f-string으로 만들고, 이름 부분에는 따옴표가 붙도록 !r을 사용하세요: f\"Scoreboard({self.name!r}, {self.score})\""
+  ],
+  "starter_code": "class Scoreboard:\n    \"\"\"한 선수의 점수를 기록하는 클래스.\n\n    - __init__(name): name 저장, score는 0\n    - add(points): score에 points를 더하고 총점을 반환\n    - __repr__: \"Scoreboard('이름', 총점)\" 형태\n    \"\"\"\n\n    def __init__(self, name):\n        raise NotImplementedError\n\n    def add(self, points):\n        raise NotImplementedError\n\n    def __repr__(self):\n        raise NotImplementedError\n",
+  "reference_solution": "class Scoreboard:\n    \"\"\"한 선수의 점수를 기록하는 클래스.\"\"\"\n\n    def __init__(self, name):\n        self.name = name\n        self.score = 0\n\n    def add(self, points):\n        self.score += points\n        return self.score\n\n    def __repr__(self):\n        return f\"Scoreboard({self.name!r}, {self.score})\"\n",
+  "public_tests": "import unittest\nfrom solution import Scoreboard\n\n\nclass PublicTests(unittest.TestCase):\n    def test_add_returns_running_total(self):\n        s = Scoreboard(\"민수\")\n        self.assertEqual(s.add(5), 5)\n        self.assertEqual(s.add(3), 8)\n\n    def test_repr_initial(self):\n        self.assertEqual(repr(Scoreboard(\"지아\")), \"Scoreboard('지아', 0)\")\n",
+  "hidden_tests": "import unittest\nfrom solution import Scoreboard\n\n\nclass HiddenTests(unittest.TestCase):\n    def test_initial_attributes(self):\n        s = Scoreboard(\"a\")\n        self.assertEqual(s.name, \"a\")\n        self.assertEqual(s.score, 0)\n\n    def test_instances_are_independent(self):\n        a = Scoreboard(\"a\")\n        b = Scoreboard(\"b\")\n        a.add(10)\n        self.assertEqual(a.score, 10)\n        self.assertEqual(b.score, 0)\n\n    def test_repr_after_add(self):\n        s = Scoreboard(\"민수\")\n        s.add(4)\n        s.add(-1)\n        self.assertEqual(repr(s), \"Scoreboard('민수', 3)\")\n\n    def test_add_zero_and_negative(self):\n        s = Scoreboard(\"x\")\n        self.assertEqual(s.add(0), 0)\n        self.assertEqual(s.add(-2), -2)\n        self.assertEqual(s.score, -2)\n"
+}

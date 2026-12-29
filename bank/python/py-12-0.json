@@ -1,0 +1,20 @@
+{
+  "kind": "implement",
+  "title": "중첩 리스트의 합",
+  "description": "정수와 리스트가 임의 깊이로 섞여 있는 중첩 리스트의 모든 정수의 합을 반환하는 함수를 작성하세요.\n\n```python\ndef nested_sum(data):\n    ...\n```\n\n- `data`는 정수 또는 (정수/리스트로 이루어진) 리스트입니다. 중첩 깊이는 제한이 없습니다.\n- 빈 리스트의 합은 `0`입니다.\n- 반복문으로 깊이를 직접 다루지 말고, 함수가 스스로를 호출하도록 풀어 보세요.\n\n예시:\n- `nested_sum([1, [2, 3], [[4]]])` → `10`\n- `nested_sum([[], [5, [6]]])` → `11`\n\n### 필요한 문법\n\n- `isinstance(x, list)` : 값 `x`가 리스트인지 검사합니다. 예: `isinstance(items, list)`\n- 재귀 호출 : 함수 안에서 자기 자신을 부름. 예: `return count_leaves(child)`\n- `sum(...)` 과 제너레이터 식 : 예: `sum(len(w) for w in words)`\n- `for x in lst:` 반복문으로 요소를 하나씩 순회하기",
+  "concepts": [
+    "재귀",
+    "기저 조건",
+    "중첩 데이터 순회",
+    "isinstance"
+  ],
+  "hints": [
+    "리스트가 아닌 값(정수)을 만났을 때는 무엇을 돌려줘야 할지 먼저 생각해 보세요. 그것이 기저 조건입니다.",
+    "data가 리스트라면, 각 요소에 대해 같은 함수를 호출해 나온 결과들을 모두 더하면 됩니다.",
+    "구조: `if not isinstance(data, list): return data` 로 정수를 처리하고, 그 외에는 `sum(nested_sum(item) for item in data)` 처럼 요소마다 재귀 호출한 값을 합합니다."
+  ],
+  "starter_code": "def nested_sum(data):\n    \"\"\"중첩 리스트 data 안의 모든 정수의 합을 반환한다.\n\n    data는 정수 또는 리스트이며, 리스트 안에는 정수와 리스트가 섞여 있을 수 있다.\n    빈 리스트의 합은 0이다.\n    \"\"\"\n    raise NotImplementedError\n",
+  "reference_solution": "def nested_sum(data):\n    \"\"\"중첩 리스트 data 안의 모든 정수의 합을 반환한다.\"\"\"\n    if not isinstance(data, list):\n        return data\n    return sum(nested_sum(item) for item in data)\n",
+  "public_tests": "import unittest\nfrom solution import nested_sum\n\n\nclass TestPublic(unittest.TestCase):\n    def test_mixed_nesting(self):\n        self.assertEqual(nested_sum([1, [2, 3], [[4]]]), 10)\n\n    def test_empty_inner_lists(self):\n        self.assertEqual(nested_sum([[], [5, [6]]]), 11)\n",
+  "hidden_tests": "import unittest\nfrom solution import nested_sum\n\n\nclass TestHidden(unittest.TestCase):\n    def test_empty_list(self):\n        self.assertEqual(nested_sum([]), 0)\n\n    def test_flat_list(self):\n        self.assertEqual(nested_sum([1, 2, 3, 4]), 10)\n\n    def test_deeply_nested_single(self):\n        self.assertEqual(nested_sum([[[[[7]]]]]), 7)\n\n    def test_negative_numbers_and_zero(self):\n        self.assertEqual(nested_sum([-1, [2, [-3, 0]], [[-4]]]), -6)\n\n    def test_only_empty_lists(self):\n        self.assertEqual(nested_sum([[], [[]], [[], [[]]]]), 0)\n"
+}

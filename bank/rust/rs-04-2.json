@@ -1,0 +1,21 @@
+{
+  "kind": "fix",
+  "title": "기준보다 작은 값만 1씩 올리기",
+  "description": "정수 슬라이스를 가변으로 빌려 받아, 값이 `limit`보다 **엄격히 작은** 원소에만 1을 더하는 함수를 작성하는 문제입니다. 함수는 실제로 값이 바뀐 원소의 개수를 돌려줍니다. `limit`와 같거나 큰 원소는 그대로 둡니다.\n\n```rust\nfn bump_below(values: &mut [i32], limit: i32) -> usize\n```\n\n**예시 1**\n\n```rust\nlet mut v = vec![1, 5, 3];\nlet n = bump_below(&mut v, 4);\n// v == [2, 5, 4], n == 2\n```\n\n**예시 2**\n\n```rust\nlet mut v = vec![4, 4];\nlet n = bump_below(&mut v, 4);\n// v == [4, 4], n == 0\n```\n\n에디터의 코드에는 버그가 하나 있어서 일부 테스트가 실패합니다. 코드를 읽고 테스트를 참고해 원인을 찾아 고쳐 보세요.\n\n### 필요한 문법\n\n- `fn total(items: &mut [i32]) -> usize` : 슬라이스를 가변으로 빌려 받는 함수 매개변수\n- `for x in items.iter_mut() { }` : 각 원소에 대한 가변 참조 `&mut i32`를 차례로 꺼냄\n- `*x += 10;` : 참조를 역참조(`*`)해서 가리키는 값을 직접 바꿈\n- `if *x > 3 { }` : 참조가 가리키는 값을 비교할 때도 `*`를 사용\n- `let mut count = 0; count += 1;` : 가변 카운터 변수\n- `modify(&mut data);` : 호출할 때 `&mut`로 가변 빌림을 넘기며, 호출이 끝나면 `data`를 다시 쓸 수 있음",
+  "concepts": [
+    "가변 참조 &mut",
+    "슬라이스 빌림",
+    "iter_mut와 역참조 *",
+    "빌림 후 원본 사용"
+  ],
+  "hints": [
+    "값이 바뀌는 조건을 정하는 `if` 문을 자세히 보세요. 문제 설명의 \"엄격히 작은\"이라는 표현과 코드가 정확히 일치하는지 확인해 보세요.",
+    "`limit`와 같은 값이 들어 있는 입력, 예를 들어 `[4, 4]`와 `limit = 4`를 손으로 따라가 보세요. 값과 반환 개수가 어떻게 되나요?",
+    "비교 연산자의 경계 처리가 잘못되어 있습니다. 기준값 자체가 포함되는지 아닌지를 다시 생각해 보세요."
+  ],
+  "starter_code": "fn bump_below(values: &mut [i32], limit: i32) -> usize {\n    let mut changed = 0;\n    for v in values.iter_mut() {\n        if *v <= limit {\n            *v += 1;\n            changed += 1;\n        }\n    }\n    changed\n}\n",
+  "reference_solution": "fn bump_below(values: &mut [i32], limit: i32) -> usize {\n    let mut changed = 0;\n    for v in values.iter_mut() {\n        if *v < limit {\n            *v += 1;\n            changed += 1;\n        }\n    }\n    changed\n}\n",
+  "bug_summary": "**위치:** `if *v <= limit` 조건.\n\n**원인:** 문제는 `limit`보다 엄격히 작은 값만 올리라고 하는데, `<=`를 써서 `limit`와 같은 값까지 1 증가시키고 개수에도 포함시킵니다. 경계값 비교 실수입니다. `<`로 고쳐야 합니다.\n\n**예시 입력:** `values = [4, 4]`, `limit = 4`일 때 올바른 결과는 `[4, 4]`와 `0`인데, 버그 코드는 `[5, 5]`와 `2`를 돌려줍니다.",
+  "public_tests": "#[test]\nfn bumps_only_smaller_values() {\n    let mut v = vec![1, 5, 3];\n    let n = bump_below(&mut v, 4);\n    assert_eq!(v, vec![2, 5, 4]);\n    assert_eq!(n, 2);\n}\n\n#[test]\nfn empty_slice_changes_nothing() {\n    let mut v: Vec<i32> = Vec::new();\n    let n = bump_below(&mut v, 10);\n    assert!(v.is_empty());\n    assert_eq!(n, 0);\n}\n",
+  "hidden_tests": "#[test]\nfn values_equal_to_limit_stay_unchanged() {\n    let mut v = vec![4, 4];\n    let n = bump_below(&mut v, 4);\n    assert_eq!(v, vec![4, 4]);\n    assert_eq!(n, 0);\n}\n\n#[test]\nfn mixed_with_value_at_limit() {\n    let mut v = vec![3, 4, 5, 2];\n    let n = bump_below(&mut v, 4);\n    assert_eq!(v, vec![4, 4, 5, 3]);\n    assert_eq!(n, 2);\n}\n\n#[test]\nfn negative_numbers_are_handled() {\n    let mut v = vec![-3, 0, -1];\n    let n = bump_below(&mut v, 0);\n    assert_eq!(v, vec![-2, 0, 0]);\n    assert_eq!(n, 2);\n}\n\n#[test]\nfn original_is_usable_after_borrow_and_sub_slice_works() {\n    let mut v = vec![1, 1, 1, 1];\n    let n = bump_below(&mut v[..2], 5);\n    assert_eq!(n, 2);\n    assert_eq!(v, vec![2, 2, 1, 1]);\n    let m = bump_below(&mut v, 2);\n    assert_eq!(m, 2);\n    assert_eq!(v, vec![2, 2, 2, 2]);\n}\n"
+}

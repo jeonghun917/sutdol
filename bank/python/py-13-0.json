@@ -1,0 +1,19 @@
+{
+  "kind": "implement",
+  "title": "괄호 짝 검사",
+  "description": "괄호만으로 이루어진 문자열 `s`가 올바르게 짝지어졌는지 판별하는 함수를 작성하세요.\n\n```python\ndef is_balanced(s: str) -> bool:\n```\n\n- `s`는 `(`, `)`, `[`, `]`, `{`, `}` 문자로만 이루어져 있습니다.\n- 모든 여는 괄호가 같은 종류의 닫는 괄호와 올바른 순서로 닫히면 `True`, 아니면 `False`입니다.\n- 빈 문자열은 `True`입니다.\n\n**예시**\n\n- `is_balanced(\"([]{})\")` → `True`\n- `is_balanced(\"([)]\")` → `False`\n\n### 필요한 문법\n\n- `box = []` : 빈 리스트를 만들어 스택으로 사용\n- `box.append(7)` : 스택의 맨 위에 값 넣기(push)\n- `box.pop()` : 맨 위의 값을 꺼내 반환(pop). 빈 리스트에서 호출하면 `IndexError`\n- `if not box:` : 리스트가 비어 있는지 확인\n- `partner = {\"a\": \"b\"}` / `partner[\"a\"]` : 딕셔너리로 짝 찾기\n- `if k in partner:` : 딕셔너리에 키가 있는지 확인",
+  "concepts": [
+    "스택",
+    "list append/pop",
+    "딕셔너리 매핑"
+  ],
+  "hints": [
+    "가장 최근에 열린 괄호가 가장 먼저 닫혀야 합니다. 이런 '나중에 들어간 것이 먼저 나오는' 구조가 스택입니다.",
+    "여는 괄호를 만나면 리스트에 append, 닫는 괄호를 만나면 pop해서 짝이 맞는지 확인하세요. 닫는 괄호 → 여는 괄호 딕셔너리를 만들면 편합니다.",
+    "닫는 괄호를 만났는데 스택이 비어 있으면 바로 False입니다. 모든 문자를 처리한 뒤에도 스택에 남은 것이 있으면 False, 비어 있으면 True입니다."
+  ],
+  "starter_code": "def is_balanced(s: str) -> bool:\n    \"\"\"괄호 문자열 s의 짝이 모두 올바르면 True, 아니면 False를 반환한다.\n\n    s는 ()[]{} 문자로만 이루어져 있다. 빈 문자열은 True.\n    \"\"\"\n    raise NotImplementedError\n",
+  "reference_solution": "def is_balanced(s: str) -> bool:\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    stack = []\n    for ch in s:\n        if ch in pairs:\n            if not stack or stack.pop() != pairs[ch]:\n                return False\n        else:\n            stack.append(ch)\n    return not stack\n",
+  "public_tests": "import unittest\nfrom solution import is_balanced\n\n\nclass PublicTests(unittest.TestCase):\n    def test_nested_valid(self):\n        self.assertTrue(is_balanced(\"([]{})\"))\n\n    def test_crossed_invalid(self):\n        self.assertFalse(is_balanced(\"([)]\"))\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n",
+  "hidden_tests": "import unittest\nfrom solution import is_balanced\n\n\nclass HiddenTests(unittest.TestCase):\n    def test_empty_string_is_balanced(self):\n        self.assertTrue(is_balanced(\"\"))\n\n    def test_only_opening_left_over(self):\n        self.assertFalse(is_balanced(\"((\"))\n        self.assertFalse(is_balanced(\"(\"))\n\n    def test_closing_first_with_empty_stack(self):\n        self.assertFalse(is_balanced(\")(\"))\n        self.assertFalse(is_balanced(\"]\"))\n\n    def test_sequential_and_mixed_valid(self):\n        self.assertTrue(is_balanced(\"()[]{}\"))\n        self.assertTrue(is_balanced(\"{[()()]}\"))\n\n    def test_wrong_type_pair(self):\n        self.assertFalse(is_balanced(\"(]\"))\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+}

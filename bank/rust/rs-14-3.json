@@ -1,0 +1,73 @@
+{
+  "kind": "audit",
+  "title": "주문 줄 파싱 에러 타입 도입",
+  "description": "`parse_line` 함수가 지금은 실패하면 `None`만 돌려줘서 왜 실패했는지 알 수 없습니다. 이를 `Result`로 바꾸고 `OrderError` 에러 타입을 만들어 주세요.\n\n`\"이름:수량\"` 형식의 한 줄을 `(String, u32)`로 파싱합니다.\n\n요구사항:\n- `:`가 없으면 `OrderError::MissingColon`\n- 이름이 비었거나 공백뿐이면 `OrderError::EmptyName`\n- 수량이 숫자가 아니면(음수 포함) `OrderError::BadQty(ParseIntError)`. `From<ParseIntError>`를 구현해 `?`로 변환할 것\n- 수량이 0이면 `OrderError::ZeroQty`\n- 이름과 수량 앞뒤 공백은 제거\n- `OrderError`는 `Display`와 `std::error::Error`를 구현할 것",
+  "concepts": [
+    "커스텀 에러 enum",
+    "Display와 Error 구현",
+    "From 변환과 ? 연산자",
+    "입력 검증"
+  ],
+  "hints": [
+    "보고서의 각 항목마다 `OrderError`의 어떤 변형이 어디서 만들어지는지 `parse_line` 안에서 찾아 보세요.",
+    "enum에 정의된 변형 네 개가 각각 함수 본문에서 실제로 반환되는지 하나씩 대조해 보세요.",
+    "경계값 입력 `\"apple:0\"`, `\"a:-1\"`, `\"  :3\"`을 코드 위에서 줄 단위로 따라가 어떤 값이 반환되는지 확인해 보세요."
+  ],
+  "before_code": "pub fn parse_line(line: &str) -> Option<(String, u32)> {\n    let (name, qty) = line.split_once(':')?;\n    let name = name.trim();\n    if name.is_empty() {\n        return None;\n    }\n    let qty = qty.trim().parse().ok()?;\n    Some((name.to_string(), qty))\n}\n",
+  "after_code": "use std::fmt;\nuse std::num::ParseIntError;\n\n#[derive(Debug, PartialEq)]\npub enum OrderError {\n    MissingColon,\n    EmptyName,\n    BadQty(ParseIntError),\n    ZeroQty,\n}\n\nimpl fmt::Display for OrderError {\n    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {\n        match self {\n            OrderError::MissingColon => write!(f, \"missing ':'\"),\n            OrderError::EmptyName => write!(f, \"empty name\"),\n            OrderError::BadQty(e) => write!(f, \"bad quantity: {}\", e),\n            OrderError::ZeroQty => write!(f, \"quantity must be positive\"),\n        }\n    }\n}\n\nimpl std::error::Error for OrderError {}\n\nimpl From<ParseIntError> for OrderError {\n    fn from(e: ParseIntError) -> Self {\n        OrderError::BadQty(e)\n    }\n}\n\npub fn parse_line(line: &str) -> Result<(String, u32), OrderError> {\n    let (name, qty) = line.split_once(':').ok_or(OrderError::MissingColon)?;\n    let name = name.trim();\n    if name.is_empty() {\n        return Err(OrderError::EmptyName);\n    }\n    let qty: u32 = qty.trim().parse()?;\n    Ok((name.to_string(), qty))\n}\n",
+  "correct_code": "use std::fmt;\nuse std::num::ParseIntError;\n\n#[derive(Debug, PartialEq)]\npub enum OrderError {\n    MissingColon,\n    EmptyName,\n    BadQty(ParseIntError),\n    ZeroQty,\n}\n\nimpl fmt::Display for OrderError {\n    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {\n        match self {\n            OrderError::MissingColon => write!(f, \"missing ':'\"),\n            OrderError::EmptyName => write!(f, \"empty name\"),\n            OrderError::BadQty(e) => write!(f, \"bad quantity: {}\", e),\n            OrderError::ZeroQty => write!(f, \"quantity must be positive\"),\n        }\n    }\n}\n\nimpl std::error::Error for OrderError {}\n\nimpl From<ParseIntError> for OrderError {\n    fn from(e: ParseIntError) -> Self {\n        OrderError::BadQty(e)\n    }\n}\n\npub fn parse_line(line: &str) -> Result<(String, u32), OrderError> {\n    let (name, qty) = line.split_once(':').ok_or(OrderError::MissingColon)?;\n    let name = name.trim();\n    if name.is_empty() {\n        return Err(OrderError::EmptyName);\n    }\n    let qty: u32 = qty.trim().parse()?;\n    if qty == 0 {\n        return Err(OrderError::ZeroQty);\n    }\n    Ok((name.to_string(), qty))\n}\n",
+  "report": "## 요약\n\n`parse_line`이 이제 `Option` 대신 `Result<(String, u32), OrderError>`를 반환하도록 바꿨습니다. 실패 원인을 구분할 수 있습니다.\n\n## 변경 내용\n\n- `OrderError` enum을 추가하고 `Display`와 `std::error::Error`를 구현했습니다.\n- `:`가 없는 줄은 `OrderError::MissingColon`을 반환합니다.\n- 이름이 비었거나 공백뿐인 줄은 `OrderError::EmptyName`을 반환합니다.\n- 수량이 숫자가 아니면 `From<ParseIntError>`와 `?`를 통해 `OrderError::BadQty`로 변환됩니다.\n- 수량이 0인 줄은 `OrderError::ZeroQty`로 거부합니다.",
+  "claims": [
+    {
+      "text": "`:`가 없는 줄은 `OrderError::MissingColon`을 반환한다.",
+      "holds": true,
+      "why": "`parse_line`의 `split_once(':').ok_or(OrderError::MissingColon)?`에서 구현되어 있다."
+    },
+    {
+      "text": "이름이 비었거나 공백뿐인 줄은 `OrderError::EmptyName`을 반환한다.",
+      "holds": true,
+      "why": "이름을 `trim()`한 뒤 `is_empty()`이면 `EmptyName`을 반환한다. 예: `\"  :3\"`."
+    },
+    {
+      "text": "수량이 숫자가 아니면 `From<ParseIntError>`와 `?`를 통해 `OrderError::BadQty`가 반환된다.",
+      "holds": true,
+      "why": "`qty.trim().parse()?`에서 `ParseIntError`가 `From` 구현을 통해 `BadQty`로 변환된다. 음수 `\"-1\"`도 `u32` 파싱에 실패해 같은 경로를 탄다."
+    },
+    {
+      "text": "수량이 0인 줄은 `OrderError::ZeroQty`로 거부된다.",
+      "holds": false,
+      "why": "`ZeroQty` 변형은 정의되어 있지만 `parse_line` 어디에서도 `qty == 0`을 검사하지 않는다. `\"apple:0\"`은 `Err(ZeroQty)`가 아니라 `Ok((\"apple\".to_string(), 0))`을 반환한다."
+    }
+  ],
+  "claim_tests": "#[test]\nfn claim_1() {\n    assert_eq!(parse_line(\"apple 3\"), Err(OrderError::MissingColon));\n}\n\n#[test]\nfn claim_2() {\n    assert_eq!(parse_line(\"   :3\"), Err(OrderError::EmptyName));\n    assert_eq!(parse_line(\":3\"), Err(OrderError::EmptyName));\n}\n\n#[test]\nfn claim_3() {\n    assert!(matches!(parse_line(\"a:abc\"), Err(OrderError::BadQty(_))));\n    assert!(matches!(parse_line(\"a:-1\"), Err(OrderError::BadQty(_))));\n}\n\n#[test]\nfn claim_4() {\n    assert_eq!(parse_line(\"apple:0\"), Err(OrderError::ZeroQty));\n}\n",
+  "evidence": [
+    [
+      {
+        "name": "claim_1",
+        "status": "pass",
+        "message": ""
+      }
+    ],
+    [
+      {
+        "name": "claim_2",
+        "status": "pass",
+        "message": ""
+      }
+    ],
+    [
+      {
+        "name": "claim_3",
+        "status": "pass",
+        "message": ""
+      }
+    ],
+    [
+      {
+        "name": "claim_4",
+        "status": "fail",
+        "message": "thread 'claims_tests::claim_4' (10062) panicked at claims_tests.rs:20:5:\nassertion `left == right` failed\n  left: Ok((\"apple\", 0))\n right: Err(ZeroQty)"
+      }
+    ]
+  ]
+}
